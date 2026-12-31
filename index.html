@@ -7,7 +7,7 @@
 <!-- v12: GitHub Pages에서 참고본 글꼴(Gaegu · Gowun Dodum · Noto Sans KR)을 불러온다. 미니앱 WebView처럼 오프라인이면 링크가 실패하고 시스템 글꼴로 자연스럽게 폴백된다. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&family=JetBrains+Mono:wght@700;800&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 /* ==========================================================================
    지니 뽀모도로 (cafe pomodoro) — 디자인 콘셉트 (v2)
@@ -489,10 +489,11 @@ img{-webkit-user-drag:none; user-select:none;}
 
 .mini-timer{
   position:absolute; top:max(12px, env(safe-area-inset-top)); left:50%; transform:translateX(-50%);
-  z-index:11; background:var(--cream); border:3px solid var(--ink); border-radius:14px;
-  box-shadow:3px 3px 0 var(--ink); padding:6px 14px 7px; min-width:96px; text-align:center;
+  z-index:11; background:var(--cream); border:3px solid var(--ink); border-radius:16px;
+  box-shadow:3px 3px 0 var(--ink); padding:7px 18px 8px; min-width:112px; text-align:center;
 }
-.mini-time{display:block; font-family:var(--f-mono); font-weight:700; font-size:23px; line-height:1.1; letter-spacing:.02em; color:var(--ink);}
+/* v16: 남은시간을 더 굵고 크게 — JetBrains Mono 800(숫자 전용 모노)으로 또렷하게 */
+.mini-time{display:block; font-family:'JetBrains Mono','Pretendard',monospace; font-weight:800; font-size:28px; line-height:1.05; letter-spacing:.01em; font-variant-numeric:tabular-nums; color:var(--ink);}
 .mini-timer.paused{background:var(--blush);}
 .mini-timer.paused .mini-time{opacity:.55;}
 
@@ -507,6 +508,9 @@ img{-webkit-user-drag:none; user-select:none;}
 .bg-arrow svg{width:24px; height:24px; color:var(--ink);}
 .bg-arrow.prev{left:8px;} .bg-arrow.next{right:8px;}
 .bg-arrow:active{transform:translateY(-50%) translate(2px,2px); box-shadow:0 0 0 var(--ink); background:var(--butter);}
+/* v16: 첫 장소(1번)·마지막 장소(5번)에서는 넘어갈 곳이 없어 화살표를 비활성화한다 */
+.bg-arrow:disabled, .bg-arrow[aria-disabled="true"]{opacity:.28; cursor:default; background:#f3efe4; box-shadow:1px 1px 0 rgba(58,42,30,.35);}
+.bg-arrow:disabled:active, .bg-arrow[aria-disabled="true"]:active{transform:translateY(-50%); box-shadow:1px 1px 0 rgba(58,42,30,.35); background:#f3efe4;}
 
 /* 목표 포스트잇 (왼쪽, 나무 테이블 상판 위 — 상판 앞쪽 테두리(y=1106/1200, 아래로부터 7.9%) 안쪽에 걸쳐 앉는다) */
 .goal-note{
@@ -912,8 +916,8 @@ img{-webkit-user-drag:none; user-select:none;}
   .sign-cord{width:92px; height:36px; margin-bottom:-4px;}
   .sign-board{width:98px; height:98px; border-width:4px; border-radius:22px 16px 23px 17px / 17px 23px 16px 22px; box-shadow:4px 4px 0 var(--ink);}
   .sign-ic{width:58px; height:58px;}
-  .mini-timer{top:max(18px, env(safe-area-inset-top)); padding:9px 24px 10px; min-width:132px; border-width:3.5px; border-radius:18px; box-shadow:4px 4px 0 var(--ink);}
-  .mini-time{font-size:34px;}
+  .mini-timer{top:max(18px, env(safe-area-inset-top)); padding:10px 28px 11px; min-width:160px; border-width:3.5px; border-radius:20px; box-shadow:4px 4px 0 var(--ink);}
+  .mini-time{font-size:42px;}
   .bg-arrow{width:58px; height:58px; border-width:4px;}
   .bg-arrow svg{width:29px; height:29px;}
   .bg-arrow.prev{left:clamp(14px, 2.2vw, 40px);}
@@ -2106,6 +2110,8 @@ img{-webkit-user-drag:none; user-select:none;}
     var g = $('goalInput').value.trim().slice(0,90);
     state.goal = g;
     if(g){ lsSet(KEY_GOAL, g); } else { lsRemove(KEY_GOAL); }
+    // v16: 포스트잇에서 집중 화면으로 들어올 때는 저장된 이전 배경과 무관하게 항상 1번(깔끔한 배경)부터 시작한다
+    state.bg = 'clean';
     startSession();
     showScreen('focus');
     requestAnimationFrame(layoutScene);
@@ -2199,11 +2205,21 @@ img{-webkit-user-drag:none; user-select:none;}
     $('stage').setAttribute('data-bg', bg);
     paintBg(bg, animate !== false);
     if(save){ lsSet(KEY_BG, bg); lsSet(KEY_BG_VER, '1'); }
+    updateBgArrows();
     Sound.setBg(bg);   // v14: 배경에 지정된 소리로 자동 전환 (집중 중이면 바로 재생/정지)
+  }
+  // v16: 1번(clean)에서는 왼쪽, 5번(rainy)에서는 오른쪽 화살표를 비활성화한다 (양끝에서 순환하지 않음)
+  function updateBgArrows(){
+    var i = BG_LIST.indexOf(state.bg); if(i < 0) i = 0;
+    var atFirst = i <= 0, atLast = i >= BG_LIST.length - 1;
+    var prev = $('btnBgPrev'), next = $('btnBgNext');
+    prev.disabled = atFirst; prev.setAttribute('aria-disabled', atFirst ? 'true' : 'false');
+    next.disabled = atLast;  next.setAttribute('aria-disabled', atLast ? 'true' : 'false');
   }
   function stepBg(dir){
     var i = BG_LIST.indexOf(state.bg); if(i < 0) i = 0;
-    var n = (i + dir + BG_LIST.length) % BG_LIST.length;
+    var n = i + dir;
+    if(n < 0 || n >= BG_LIST.length) return;   // v16: 1번↔5번 순환 없음
     setBackground(BG_LIST[n], true, true);
   }
   $('btnBgPrev').addEventListener('click', function(){ stepBg(-1); });
