@@ -34,7 +34,7 @@ python3 -m http.server 8000
 ```
 index.html              앱 전체 (HTML/CSS/JS 인라인, 외부 의존성 없음)
 assets/
-  cafe-exterior.webp    외관
+  cafe-exterior.webp    입구 카페 외관 (가로형 알파 컷아웃 — 담쟁이·알전구, 왼쪽 자전거, 오른쪽 Jinny_us 입간판)
   drink-*.webp          음료 6종 스티커 이미지
   bg-*.webp             배경 5종 (bg-rainy.webp = 비 오는 창가)
   asmr-*.mp3            ASMR 4트랙 (타자·책·필기·빗소리)
