@@ -1,0 +1,2011 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>두들 카페 뽀모도로</title>
+<style>
+/* ==========================================================================
+   두들 카페 뽀모도로 — 디자인 콘셉트 (v2)
+   이 화면이 될 수 있는 것 셋 (재료도 색도 겹치지 않게):
+     1) 감열지 영수증과 크라프트 컵홀더 — 흰 종이, 회색 잉크, 바코드
+     2) 오후 햇살 드는 파스텔 카페 창가 — 버터·민트 벽, 나무 테이블
+     3) 스티커와 테이프로 붙인 혼합매체 콜라주 스크랩북
+   고른 것: 3) 스티커 콜라주 카페.
+     · 바탕: 크림색 종이(#f7efdd) 위에 버터·민트·블러시·하늘 파스텔 종이 조각.
+     · 선: 두꺼운 검정 잉크(#22201d) 테두리와 단단한 오프셋 그림자(4px 4px 0).
+     · 실사 음료는 흰 다이컷 테두리를 두른 스티커로, 캐릭터·배경은 점눈 두들 그림으로.
+     · v2: 입구는 cafe pomodoro 외관 하나만, 메뉴·사이즈는 큰 '메뉴판' 네모 안에,
+       집중 화면은 배경 4곳(깔끔·카페·테라스·도서관)을 좌우로 넘기며,
+       네 배경 모두 같은 카페 나무 테이블 위에 음료를 놓는다.
+     · v3: 입구 외관은 실사풍 사진(cafe-exterior.webp) 하나. 간판 'cafe pomodoro'와
+       오른쪽 흰 A자 입간판의 'Jinny_us / est. 2026'은 사진 안에 들어 있어 HTML 오버레이가 없다.
+     · v5: 테라스는 손그림 거리(bg-terrace.webp)로 되돌리고, 두들 자동차·사람·강아지가
+       도로·인도 위에서 좌↔우로만 화면 밖까지 지나가게 한다(실사 영상·전경 오버레이 제거).
+       오늘의 목표 포스트잇은 네 배경 모두 나무 테이블 상판 위(bottom:10.5%)에 앉는다.
+   글자: Jua(간판·제목), Kirang Haerang(손글씨 간판), Gaegu(포스트잇·메모),
+        JetBrains Mono(영수증·타이머), Pretendard(본문)
+   ========================================================================== */
+:root{
+  --ink:#22201d;
+  --paper:#f7efdd;
+  --cream:#fffaf0;
+  --butter:#ffe6a3;
+  --butter-deep:#ffd35c;
+  --mint:#cfe9d8;
+  --blush:#ffd3cf;
+  --sky:#cfe5f5;
+  --lav:#ded3f0;
+  --wood:#b9825a;
+  --muted:#6a6050;
+  --accent:#d8443a;
+  --shadow:4px 4px 0 var(--ink);
+  --shadow-sm:2.5px 2.5px 0 var(--ink);
+  --f-title:'Jua','Pretendard',sans-serif;
+  --f-sign:'Kirang Haerang','Jua','Pretendard',sans-serif;
+  --f-hand:'Gaegu','Jua','Pretendard',sans-serif;
+  --f-mono:'JetBrains Mono','Pretendard',monospace;
+  --f-body:'Pretendard',-apple-system,BlinkMacSystemFont,'Noto Sans KR',sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+html{height:100%;}
+body{
+  font-family:var(--f-body);
+  color:var(--ink);
+  background:var(--paper);
+  min-height:100%;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+button{font:inherit;color:inherit;}
+button, input, textarea{-webkit-appearance:none;appearance:none;}
+img{-webkit-user-drag:none; user-select:none;}
+[hidden]{display:none !important;}
+:focus-visible{outline:3px solid #3b7dd8; outline-offset:2px;}
+
+/* ---------- 공통 버튼·조각 ---------- */
+.btn{
+  font-family:var(--f-title); font-size:20px; line-height:1.1; color:var(--ink);
+  border:3px solid var(--ink); border-radius:16px; background:var(--butter);
+  box-shadow:var(--shadow); padding:14px 20px; min-height:56px;
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  cursor:pointer; touch-action:manipulation; transition:transform .07s ease, box-shadow .07s ease, background .15s ease;
+}
+.btn:active{transform:translate(3px,3px); box-shadow:1px 1px 0 var(--ink);}
+.btn[disabled]{opacity:.4; box-shadow:2px 2px 0 var(--ink); cursor:default; pointer-events:none;}
+.btn-ghost{background:var(--cream);}
+.btn-wide{width:100%;}
+
+.round-btn{
+  flex:none; width:46px; height:46px; border-radius:14px; border:3px solid var(--ink);
+  background:var(--cream); box-shadow:var(--shadow-sm); font-family:var(--f-title);
+  font-size:22px; line-height:1; display:flex; align-items:center; justify-content:center;
+  cursor:pointer; transition:transform .07s ease, box-shadow .07s ease;
+}
+.round-btn:active{transform:translate(2px,2px); box-shadow:1px 1px 0 var(--ink);}
+
+.kicker{font-family:var(--f-mono); font-size:11px; letter-spacing:.18em; color:var(--muted); text-transform:uppercase;}
+
+/* ---------- 화면 전환 ---------- */
+#app{min-height:100dvh;}
+.screen{display:none; min-height:100dvh; flex-direction:column;}
+.screen.active{display:flex; animation:screenIn .26s ease both;}
+@keyframes screenIn{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:none;}}
+
+/* ---------- 1. 입구: 카페 외관만 ---------- */
+.screen-entry{
+  background:
+    radial-gradient(120% 55% at 8% 4%, rgba(255,230,163,.75), transparent 62%),
+    radial-gradient(95% 46% at 98% 22%, rgba(207,233,216,.75), transparent 62%),
+    radial-gradient(90% 40% at 6% 98%, rgba(255,211,207,.65), transparent 62%),
+    radial-gradient(80% 34% at 98% 96%, rgba(207,229,245,.7), transparent 62%),
+    var(--paper);
+}
+.entry-wrap{
+  flex:1; display:flex; align-items:center; justify-content:center;
+  padding: calc(20px + env(safe-area-inset-top)) 12px calc(24px + env(safe-area-inset-bottom));
+  width:100%; max-width:480px; margin:0 auto;
+}
+.exterior-frame{
+  position:relative; width:min(100%, 400px); border:3px solid var(--ink); border-radius:20px;
+  overflow:hidden; box-shadow:6px 6px 0 var(--ink); background:#fff8ea; cursor:pointer;
+  transition:transform .08s ease, box-shadow .08s ease;
+}
+.exterior-frame:active{transform:translate(3px,3px); box-shadow:3px 3px 0 var(--ink);}
+.exterior-img{display:block; width:100%; height:auto; pointer-events:none;}
+
+/* ---------- 공통 상단바 ---------- */
+.topbar{
+  display:flex; align-items:center; gap:10px;
+  padding: calc(14px + env(safe-area-inset-top)) 16px 6px;
+  width:100%; max-width:520px; margin:0 auto;
+}
+.topbar-h{font-family:var(--f-title); font-size:22px; margin:0; flex:1; text-align:center; line-height:1.15;}
+.topbar .spacer{width:46px; flex:none;}
+
+/* ---------- 2·3. 큰 메뉴판 네모 ---------- */
+.board{
+  width:calc(100% - 24px); max-width:496px; margin:4px auto 0;
+  background:var(--cream); border:3px solid var(--ink); border-radius:22px;
+  box-shadow:5px 5px 0 var(--ink); padding:14px 12px 14px; flex:none;
+}
+.board-title{
+  font-family:var(--f-title); font-weight:400; font-size:clamp(21px, 6vw, 26px);
+  line-height:1.2; text-align:center; margin:0 0 12px;
+}
+.board-cta{
+  width:100%; max-width:496px; margin:14px auto auto; padding:0 12px calc(14px + env(safe-area-inset-bottom));
+}
+.screen-menu .board, .screen-size .board{margin-top:auto;}
+.screen-menu, .screen-size{background:
+  radial-gradient(100% 40% at 100% 0%, rgba(207,233,216,.7), transparent 60%),
+  radial-gradient(90% 36% at 0% 100%, rgba(255,211,207,.55), transparent 60%),
+  var(--paper);}
+
+/* 2. 메뉴 */
+.menu-grid{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:9px;}
+.drink-card{
+  position:relative; border:2.5px solid var(--ink); border-radius:15px; background:var(--tint);
+  box-shadow:2.5px 2.5px 0 var(--ink); padding:10px 4px 8px;
+  display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:5px; text-align:center;
+  cursor:pointer; touch-action:manipulation; width:100%; min-height:44px;
+  transition:transform .08s ease, box-shadow .08s ease, background .15s ease;
+}
+.drink-card:active{transform:translate(2px,2px); box-shadow:1px 1px 0 var(--ink);}
+.drink-card img{
+  display:block; height:clamp(64px, 19vw, 88px); width:auto; max-width:100%; object-fit:contain;
+  filter:drop-shadow(0 2px 0 rgba(34,32,29,.15)); pointer-events:none;
+}
+.drink-name{
+  font-family:var(--f-title); font-size:clamp(13px, 3.5vw, 16px); line-height:1.15; color:var(--ink);
+  word-break:keep-all; min-height:2.3em; display:flex; align-items:center; justify-content:center;
+}
+.drink-check{
+  display:none; position:absolute; right:-7px; top:-7px; width:24px; height:24px; border-radius:50%;
+  background:var(--accent); border:2.5px solid var(--ink); color:#fffaf0;
+  align-items:center; justify-content:center; box-shadow:1.5px 1.5px 0 var(--ink); z-index:2;
+}
+.drink-check svg{width:14px; height:14px; display:block;}
+.drink-card.selected{background:var(--butter); outline:3px solid var(--accent); outline-offset:1px; transform:translate(-1px,-1px); box-shadow:4px 4px 0 var(--ink);}
+.drink-card.selected .drink-check{display:flex; animation:checkPop .22s cubic-bezier(.3,1.6,.5,1) both;}
+@keyframes checkPop{from{transform:scale(.4); opacity:0;} to{transform:scale(1); opacity:1;}}
+
+/* 3. 사이즈 */
+.size-photo{
+  height:clamp(176px, 47vw, 248px); border-radius:16px; border:2.5px solid var(--ink);
+  background:var(--tint, #fff); display:flex; align-items:center; justify-content:center;
+  margin:0 2px 14px; overflow:hidden; box-shadow:2.5px 2.5px 0 rgba(34,32,29,.16) inset;
+}
+.size-photo img{display:block; max-height:74%; max-width:78%; width:auto; height:auto; object-fit:contain; filter:drop-shadow(0 3px 0 rgba(34,32,29,.16)); transform-origin:bottom center; transform:scale(.78); transition:transform .22s cubic-bezier(.34,1.56,.64,1); will-change:transform;}
+/* v8: 사이즈 선택에 따라 미리보기 음료가 즉시 커지거나 작아진다 (스몰 기본) */
+.size-photo[data-size="30"] img{transform:scale(.78);}
+.size-photo[data-size="45"] img{transform:scale(.95);}
+.size-photo[data-size="60"] img{transform:scale(1.12);}
+.size-photo[data-size="inf"] img{transform:scale(1.16);}
+.size-list{display:flex; flex-direction:column; gap:9px;}
+.size-row{
+  position:relative; display:flex; align-items:center; gap:10px; width:100%; min-height:58px;
+  border:2.5px solid var(--ink); border-radius:15px; background:#fff;
+  box-shadow:2.5px 2.5px 0 var(--ink); padding:10px 16px; cursor:pointer; touch-action:manipulation; text-align:left;
+  transition:transform .08s ease, box-shadow .08s ease, background .15s ease;
+}
+.size-row:active{transform:translate(2px,2px); box-shadow:1px 1px 0 var(--ink);}
+.sz-check{
+  display:none; flex:none; width:27px; height:27px; border-radius:7px; border:3px solid var(--ink);
+  background:#fff; align-items:center; justify-content:center; color:var(--ink);
+}
+.sz-check svg{width:19px; height:19px; display:block;}
+.sz-name{font-family:var(--f-title); font-size:clamp(19px, 5.4vw, 22px); color:var(--ink); line-height:1; flex:1; min-width:0;}
+.sz-time{font-family:var(--f-title); font-size:clamp(17px, 4.8vw, 20px); color:#5c5140; line-height:1; white-space:nowrap;}
+.size-row.selected{background:var(--butter); box-shadow:4px 4px 0 var(--ink);}
+.size-row.selected .sz-check{display:flex; animation:checkPop .22s cubic-bezier(.3,1.6,.5,1) both;}
+.size-row.selected .sz-time{color:var(--ink);}
+
+/* ---------- 4. 영수증 ---------- */
+.screen-receipt{
+  background:
+    repeating-linear-gradient(0deg, rgba(255,230,163,.28) 0 3px, transparent 3px 28px),
+    radial-gradient(90% 36% at 100% 0%, rgba(255,211,207,.65), transparent 60%),
+    var(--paper);
+  padding-bottom: calc(26px + env(safe-area-inset-bottom));
+}
+.receipt-wrap{
+  flex:1; display:flex; flex-direction:column; align-items:center; gap:26px;
+  padding: 6px 18px 20px; width:100%; max-width:480px; margin:0 auto;
+}
+.receipt{
+  position:relative; width:min(100%, 340px); background:#fffdf6; color:#2a2620;
+  border:3px solid var(--ink); border-bottom:none; border-radius:8px 8px 0 0;
+  padding:20px 20px 30px; font-family:var(--f-mono); font-size:14px;
+  box-shadow:6px 6px 0 rgba(34,32,29,.18);
+  transform:rotate(-.6deg);
+}
+.receipt::before,.receipt::after{content:""; position:absolute; bottom:-13px; height:13px; pointer-events:none;}
+.receipt::before{
+  left:-3px; right:-3px;
+  background:conic-gradient(from -45deg at 50% 100%, var(--ink) 90deg, transparent 0) 0 0 / 17px 13px repeat-x;
+}
+.receipt::after{
+  left:0; right:0; bottom:-10px; height:10px;
+  background:conic-gradient(from -45deg at 50% 100%, #fffdf6 90deg, transparent 0) 0 0 / 17px 10px repeat-x;
+}
+.receipt-head{text-align:center;}
+.receipt-logo{font-family:var(--f-title); font-size:19px; letter-spacing:.06em; color:var(--ink);}
+.receipt-sub{font-size:12.5px; color:#6a6050; margin-top:2px;}
+.dash{height:0; border-top:2px dashed #9a8f7c; margin:12px 0;}
+.r-row{display:flex; justify-content:space-between; align-items:baseline; gap:10px; padding:2.5px 0; font-size:13.5px;}
+.r-row span{color:#6a6050; white-space:nowrap;}
+.r-row b{font-weight:700; color:var(--ink); text-align:right;}
+.r-item{display:flex; justify-content:space-between; align-items:baseline; gap:10px; padding:6px 0 4px;}
+.r-item-name{font-family:var(--f-title); font-size:21px; color:var(--ink); line-height:1.2;}
+.r-item-qty{font-weight:700; font-size:15px;}
+.r-nick{padding:6px 0 10px; text-align:center;}
+.r-nick label{display:block; font-family:var(--f-mono); font-size:11px; letter-spacing:.16em; color:#7a6f5e; margin-bottom:1px;}
+.r-nick input{
+  width:100%; border:none; border-bottom:2.5px dashed var(--ink); background:transparent;
+  text-align:center; font-family:var(--f-hand); font-size:31px; line-height:1.2;
+  color:var(--ink); padding:2px 6px 0; border-radius:6px 6px 0 0; outline:none;
+}
+.r-nick input::placeholder{color:rgba(34,32,29,.42); font-size:24px;}
+.r-nick input:focus{background:rgba(255,230,163,.55); border-bottom-style:solid;}
+.r-note{margin:2px 0 4px; text-align:center; font-family:var(--f-hand); font-size:19px; line-height:1.35; color:#514a3e;}
+.barcode{display:block; width:100%; height:46px; margin-top:8px;}
+.r-barcode-num{text-align:center; font-size:11.5px; letter-spacing:.24em; color:#514a3e; margin-top:3px;}
+
+/* ---------- 5. 포스트잇 ---------- */
+.screen-postit{
+  background:
+    radial-gradient(100% 44% at 100% 0%, rgba(207,233,216,.75), transparent 62%),
+    radial-gradient(90% 40% at 0% 100%, rgba(255,230,163,.6), transparent 62%),
+    var(--paper);
+}
+.postit-wrap{
+  flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:22px; padding: 4px 20px calc(24px + env(safe-area-inset-bottom));
+  width:100%; max-width:480px; margin:0 auto;
+}
+.postit-card{
+  position:relative; width:min(100%, 352px); background:#ffeb86;
+  border:3px solid var(--ink); border-radius:8px; box-shadow:6px 6px 0 var(--ink);
+  padding:26px 20px 16px; transform:rotate(-1.6deg);
+}
+.postit-card::before{
+  content:""; position:absolute; inset:0; pointer-events:none; border-radius:5px;
+  background:repeating-linear-gradient(0deg, transparent 0 43px, rgba(122,91,18,.14) 43px 44px);
+  opacity:.7;
+}
+.tape{position:absolute; width:84px; height:24px; background:rgba(235,221,188,.92); border:2px solid rgba(34,32,29,.35); top:-13px; z-index:2;}
+.tape-a{left:-8px; transform:rotate(-30deg);}
+.tape-b{right:-8px; transform:rotate(28deg);}
+.postit-label{position:relative; display:block; font-family:var(--f-title); font-size:16px; color:#7a5b12; margin-bottom:4px;}
+.postit-card textarea{
+  position:relative; width:100%; min-height:140px; border:none; background:transparent; resize:none;
+  font-family:var(--f-hand); font-size:25px; line-height:43px; color:var(--ink); outline:none;
+  padding:2px 2px 0; letter-spacing:.01em;
+}
+.postit-card textarea::placeholder{color:rgba(34,32,29,.42); font-size:22px;}
+.postit-sign{position:relative; margin-top:10px; text-align:right; font-family:var(--f-hand); font-size:19px; color:#5c4310;}
+.postit-wrap .btn{max-width:352px;}
+
+/* ---------- 6. 집중 화면 ---------- */
+.screen-focus{
+  height:100dvh; min-height:0; overflow:hidden;
+  background:
+    radial-gradient(80% 40% at 0% 0%, rgba(255,230,163,.8), transparent 60%),
+    radial-gradient(80% 40% at 100% 100%, rgba(207,233,216,.8), transparent 60%),
+    var(--paper);
+}
+.focus-col{display:flex; flex-direction:column; height:100dvh; min-height:0; width:100%; margin:0 auto;}
+.stage{position:relative; flex:1; min-height:0; overflow:hidden; background:#efe6d2; touch-action:pan-y;}
+.focus-bar{
+  flex:none; background:var(--cream); border-top:3px solid var(--ink);
+  padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+  display:flex; flex-direction:column; gap:8px; z-index:12;
+}
+/* v7: ASMR 다중 토글 믹서 (타자·책·필기·빗소리·재즈 — 여러 개 동시에 켜기) */
+.mixer{display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:5px;}
+.mix-btn{
+  position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+  min-height:52px; padding:5px 1px 4px; border:2.5px solid var(--ink); border-radius:13px;
+  background:var(--cream); box-shadow:2.5px 2.5px 0 var(--ink); color:var(--ink);
+  font-family:var(--f-title); font-size:11.5px; line-height:1; cursor:pointer; touch-action:manipulation;
+  transition:transform .07s ease, box-shadow .07s ease, background .15s ease;
+}
+.mix-ic{width:21px; height:21px; display:block;}
+.mix-btn:active{transform:translate(2px,2px); box-shadow:1px 1px 0 var(--ink);}
+.mix-btn[aria-pressed="true"]{
+  background:var(--tint, var(--butter)); box-shadow:1.5px 1.5px 0 var(--ink); transform:translate(1px,1px);
+}
+.mix-btn[aria-pressed="true"]::after{
+  content:""; position:absolute; top:5px; right:6px; width:8px; height:8px; border-radius:50%;
+  background:var(--accent); border:1.5px solid var(--ink);
+}
+.vol-row{display:flex; align-items:center; gap:10px;}
+
+/* 배경 그림 + 무대 좌표계: JS가 이미지(900×1200) 비율 그대로 #scene 크기를 잡아 준다 */
+.scene{position:absolute; left:0; top:0; width:100%; height:100%; z-index:2;}
+.bg-img{position:absolute; inset:0; width:100%; height:100%; object-fit:fill; z-index:1; opacity:0; pointer-events:none; transition:filter .3s ease;}
+.stage.is-paused .bg-img{filter:saturate(.78) brightness(1.04);}
+
+/* 카페: 캐릭터 4마리 작은 테이블 위에 놓는 실사 음료 컷아웃 4종 */
+.cafe-drinks{position:absolute; inset:0; z-index:5; opacity:0; transition:opacity .4s ease; pointer-events:none;}
+.stage[data-bg="cafe"] .cafe-drinks{opacity:1;}
+.cafe-drink{
+  position:absolute; transform:translateX(-50%); display:block; width:auto; pointer-events:none;
+  filter:drop-shadow(0 1.5px 1px rgba(40,26,14,.38)) drop-shadow(0 4px 3px rgba(40,26,14,.3));
+}
+
+/* 배경 속 미세 애니메이션 오버레이 */
+.fx{position:absolute; inset:0; z-index:4; opacity:0; transition:opacity .45s ease; pointer-events:none;}
+.fx-svg{position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none;}
+.stage[data-bg="cafe"] .fxc{opacity:1;}
+.stage[data-bg="library"] .fxl{opacity:1;}
+
+/* 상단 표지판: 천장(화면 위쪽 끝 top:0)에서 줄로 매달린 흰색 두들 간판 */
+.focus-signs{
+  position:absolute; top:0; left:10px; right:10px;
+  display:flex; justify-content:space-between; align-items:flex-start; z-index:10; pointer-events:none;
+}
+.sign{
+  display:flex; flex-direction:column; align-items:center; background:none; border:none; padding:0;
+  min-width:44px; min-height:44px; cursor:pointer; pointer-events:auto; touch-action:manipulation;
+}
+.sign-cord{display:block; width:78px; height:30px; margin-bottom:-3px; pointer-events:none;}
+.sign-cord svg{display:block; width:100%; height:100%; overflow:visible;}
+.sign-cord path{fill:none; stroke:var(--ink); stroke-width:3.2; stroke-linecap:round; stroke-linejoin:round;}
+.sign-cord circle{fill:var(--ink);}
+.sign-board{
+  position:relative; display:flex; align-items:center; justify-content:center;
+  width:78px; height:78px; border:3.5px solid var(--ink);
+  border-radius:17px 13px 18px 14px / 14px 18px 13px 17px; background:#fffdf6;
+  box-shadow:3px 3px 0 var(--ink); transform:rotate(-1.4deg);
+  transition:transform .07s ease, box-shadow .07s ease, background .2s ease;
+}
+.sign-pause .sign-board{transform:rotate(1.4deg);}
+.stage.is-paused .sign-pause .sign-board{background:var(--blush); transform:translate(2px,2px) rotate(1.4deg); box-shadow:1px 1px 0 var(--ink);}
+.sign-ic{width:46px; height:46px; display:block; color:var(--ink);}
+.sign:active .sign-board{transform:translate(2px,2px) rotate(-1.4deg); box-shadow:1px 1px 0 var(--ink);}
+.sign-pause:active .sign-board{transform:translate(2px,2px) rotate(1.4deg);}
+
+.mini-timer{
+  position:absolute; top:max(12px, env(safe-area-inset-top)); left:50%; transform:translateX(-50%);
+  z-index:11; background:var(--cream); border:3px solid var(--ink); border-radius:14px;
+  box-shadow:3px 3px 0 var(--ink); padding:6px 14px 7px; min-width:96px; text-align:center;
+}
+.mini-time{display:block; font-family:var(--f-mono); font-weight:700; font-size:23px; line-height:1.1; letter-spacing:.02em; color:var(--ink);}
+.mini-timer.paused{background:var(--blush);}
+.mini-timer.paused .mini-time{opacity:.55;}
+
+/* 좌/우 장소 이동 화살표: 화면 높이 50% 지점의 흰색 원형 + 검은색 화살표 */
+.bg-arrow{
+  position:absolute; top:50%; z-index:9; width:48px; height:48px; border-radius:50%;
+  border:3.5px solid var(--ink); background:#fffdf6; box-shadow:2.5px 2.5px 0 var(--ink);
+  display:flex; align-items:center; justify-content:center; cursor:pointer; touch-action:manipulation; padding:0;
+  transform:translateY(-50%);
+  transition:transform .07s ease, box-shadow .07s ease, background .15s ease;
+}
+.bg-arrow svg{width:24px; height:24px; color:var(--ink);}
+.bg-arrow.prev{left:8px;} .bg-arrow.next{right:8px;}
+.bg-arrow:active{transform:translateY(-50%) translate(2px,2px); box-shadow:0 0 0 var(--ink); background:var(--butter);}
+
+/* 목표 포스트잇 (왼쪽, 나무 테이블 상판 위 — 상판 앞쪽 테두리(y=1106/1200, 아래로부터 7.9%) 안쪽에 걸쳐 앉는다) */
+.goal-note{
+  position:absolute; left:3%; bottom:10.5%; width:41%; max-width:172px; z-index:6;
+  background:#ffeb86; border:2.5px solid var(--ink); border-radius:6px; box-shadow:3.5px 3.5px 0 var(--ink);
+  padding:16px 9px 8px; transform:rotate(-2.5deg);
+}
+.goal-note .tape{width:50px; height:15px; top:-9px; border-width:1.5px;}
+.goal-note .tape-a{left:-10px; transform:rotate(-30deg);}
+.goal-note .tape-b{right:-10px; transform:rotate(28deg);}
+.gn-label{display:block; font-family:var(--f-title); font-size:11px; color:#7a5b12; margin-bottom:2px; line-height:1.1;}
+.gn-text{
+  font-family:var(--f-hand); font-size:clamp(13.5px, 3.8vw, 17px); line-height:1.26; color:var(--ink);
+  word-break:break-word; overflow:hidden; display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical;
+}
+.gn-text.empty{color:rgba(34,32,29,.55);}
+.goal-bubble{
+  position:absolute; left:0; bottom:calc(100% + 10px); white-space:nowrap;
+  background:var(--cream); border:2.5px solid var(--ink); border-radius:14px 14px 14px 3px;
+  padding:5px 10px 6px; font-family:var(--f-hand); font-size:clamp(13px, 3.7vw, 17px); line-height:1.1;
+  color:var(--ink); box-shadow:2.5px 2.5px 0 var(--ink); z-index:7;
+  opacity:0; transform:scale(.6) rotate(-3deg); transform-origin:0 100%; pointer-events:none;
+  transition:opacity .18s ease, transform .22s cubic-bezier(.3,1.6,.5,1);
+}
+.stage.is-paused .goal-bubble{opacity:1; transform:scale(1) rotate(-3deg);}
+
+/* 주문한 실사 음료 스티커 + 접촉 그림자 + 김 */
+.drink-wrap{
+  position:absolute; right:17.5%; bottom:12.5%; height:25%; width:44%; z-index:6;
+  display:flex; align-items:flex-end; justify-content:flex-end; pointer-events:none;
+}
+.drink-wrap img.drink{
+  position:relative; z-index:2; display:block; height:100%; width:auto; max-width:100%;
+  object-fit:contain; object-position:right bottom;
+  filter:drop-shadow(0 2px 1px rgba(40,26,14,.34)) drop-shadow(0 9px 5px rgba(40,26,14,.5));
+}
+.drink-wrap[data-drink="herbtea"] img.drink{height:86%;}
+.drink-shadow{
+  position:absolute; z-index:1; right:8%; bottom:-2.2%; width:60%; height:10%; border-radius:50%;
+  background:radial-gradient(ellipse at center, rgba(38,24,12,.5) 0%, rgba(38,24,12,.26) 44%, rgba(38,24,12,0) 72%);
+  filter:blur(1.8px);
+}
+.steam{position:absolute; left:12%; top:-34%; width:76%; height:42%; opacity:0; transition:opacity .3s ease; z-index:3; overflow:visible;}
+.drink-wrap.hot .steam{opacity:1;}
+.steam path{
+  fill:none; stroke:#fffdf6; stroke-width:4.5; stroke-linecap:round;
+  filter:drop-shadow(0 0 1.5px rgba(34,32,29,.5));
+  animation:steamRise 3.4s ease-in-out infinite; opacity:0;
+  transform-box:fill-box; transform-origin:50% 100%;
+}
+.steam path:nth-child(2){animation-delay:.9s;}
+.steam path:nth-child(3){animation-delay:1.8s;}
+@keyframes steamRise{
+  0%{opacity:0; transform:translateY(10px) scaleX(.85);}
+  25%{opacity:.95;}
+  60%{opacity:.6;}
+  100%{opacity:0; transform:translateY(-18px) scaleX(1.2);}
+}
+
+/* 테라스: 손그림 거리 위 두들 자동차·사람·강아지 오버레이 — 테라스 배경에서만 표시
+   모두 도로·인도 y좌표 그대로 좌↔우 수평 이동만 하고, 화면 바깥까지 완전히 지나간 뒤에야 반복된다 (중간 투명화 없음) */
+.street-layer{display:none; position:absolute; inset:0; z-index:5; pointer-events:none;}
+.stage[data-bg="terrace"] .street-layer{display:block;}
+.walk-side{position:absolute; left:0; right:0; top:48.0%; height:5.4%;}
+.road-side{position:absolute; left:0; right:0; top:53.6%; height:9.4%;}
+.car{position:absolute; bottom:0.5%; height:54%; animation:driveR var(--dur,18s) linear var(--delay,0s) infinite; will-change:left;}
+.car.far{bottom:68%; height:38%;}
+.car.left{animation-name:driveL;}
+.car svg{height:100%; width:auto; display:block; filter:drop-shadow(0 2px 0 rgba(34,32,29,.22));}
+.car.left svg{transform:scaleX(-1);}
+@keyframes driveR{from{left:-26%;} to{left:106%;}}
+@keyframes driveL{from{left:106%;} to{left:-26%;}}
+
+.walker{position:absolute; bottom:0; height:100%; animation:walkR var(--dur,19s) linear var(--delay,0s) infinite; will-change:left;}
+.walker.left{animation-name:walkL;}
+.walker svg{height:100%; width:auto; display:block; filter:drop-shadow(0 1.5px 0 rgba(34,32,29,.2));}
+.walker.left svg{transform:scaleX(-1);}
+@keyframes walkR{from{left:-14%;} to{left:110%;}}
+@keyframes walkL{from{left:110%;} to{left:-14%;}}
+.wk-body{fill:var(--c,#fffaf0); stroke:var(--ink); stroke-width:4; stroke-linejoin:round;}
+.wk-leg{stroke:var(--ink); stroke-width:4; stroke-linecap:round; fill:none; transform-box:view-box;}
+.wk-leg-a{transform-origin:19px 68px; animation:legA .46s ease-in-out infinite alternate;}
+.wk-leg-b{transform-origin:29px 68px; animation:legB .46s ease-in-out infinite alternate;}
+@keyframes legA{from{transform:rotate(21deg);} to{transform:rotate(-21deg);}}
+@keyframes legB{from{transform:rotate(-21deg);} to{transform:rotate(21deg);}}
+.dog{position:absolute; bottom:0; height:62%; animation:walkR var(--dur,19s) linear var(--delay,0s) infinite; will-change:left;}
+.dog.left{animation-name:walkL;}
+.dog svg{height:100%; width:auto; display:block;}
+.dog.left svg{transform:scaleX(-1);}
+.dg-leg{stroke:var(--ink); stroke-width:3.5; stroke-linecap:round; fill:none; transform-box:view-box;}
+.dg-la{transform-origin:14px 27px; animation:legA .32s ease-in-out infinite alternate;}
+.dg-lb{transform-origin:22px 27px; animation:legB .32s ease-in-out infinite alternate;}
+.dg-lc{transform-origin:36px 27px; animation:legB .32s ease-in-out infinite alternate;}
+.dg-ld{transform-origin:44px 27px; animation:legA .32s ease-in-out infinite alternate;}
+
+/* ---------- fx: 배경 속 캐릭터 미세 애니메이션 ---------- */
+.fx-svg .pg{fill:#fffaf0; stroke:#4a3728; stroke-width:1.5; stroke-linejoin:round; opacity:0; transform-box:view-box;}
+.fx-svg .pgA{transform-origin:237px 460px; animation:pageFlip 4.8s ease-in-out .3s infinite;}
+.fx-svg .pgG{transform-origin:241px 712px; animation:pageFlip 5.6s ease-in-out 1.6s infinite;}
+.fx-svg .pgB{transform-origin:688px 465px; animation:pageFlip 5.2s ease-in-out 2.4s infinite;}
+.fx-svg .pgL1{transform-origin:745px 651px; animation:pageFlip 5.0s ease-in-out .3s infinite;}
+.fx-svg .pgL2{transform-origin:745px 651px; animation:pageFlip 5.0s ease-in-out 2.8s infinite;}
+.fx-svg .pgK{transform-origin:820px 569px; animation:pageFlip 4.6s ease-in-out 1.1s infinite;}
+.fx-svg .pgJ{transform-origin:621px 536px; animation:pageFlip 4.2s ease-in-out 2.0s infinite;}
+@keyframes pageFlip{
+  0%,14%{opacity:0; transform:rotate(0deg) scaleX(1) skewY(0deg);}
+  20%{opacity:.95;}
+  36%{opacity:.95; transform:rotate(-4deg) scaleX(.55) skewY(-6deg) translateY(-2px);}
+  52%{opacity:.93; transform:rotate(-7deg) scaleX(-.2) skewY(-4deg) translateY(-3px);}
+  66%{opacity:.9; transform:rotate(-3deg) scaleX(-.88) skewY(1deg) translateY(0);}
+  78%{opacity:0; transform:rotate(-2deg) scaleX(-.9) skewY(1deg);}
+  100%{opacity:0; transform:rotate(-2deg) scaleX(-.9) skewY(1deg);}
+}
+.fx-svg .glint{animation:glintSweep 6.4s ease-in-out infinite;}
+.fx-svg .glH{animation-duration:5.8s; animation-delay:1.4s;}
+@keyframes glintSweep{
+  0%,40%{transform:translateX(0); opacity:0;}
+  46%{opacity:.8;}
+  72%{transform:translateX(105px); opacity:.75;}
+  78%,100%{transform:translateX(105px); opacity:0;}
+}
+.fx-svg .stm{
+  fill:none; stroke:#fffdf6; stroke-width:3.2; stroke-linecap:round; opacity:0;
+  filter:drop-shadow(0 0 1.4px rgba(70,52,36,.55)); transform-box:fill-box; transform-origin:50% 100%;
+  animation:stmRise 3.8s ease-in-out infinite;
+}
+.fx-svg .s2{animation-delay:1.25s;} .fx-svg .s3{animation-delay:2.5s;}
+@keyframes stmRise{
+  0%{opacity:0; transform:translateY(6px) scaleX(.9);}
+  25%{opacity:.9;}
+  60%{opacity:.55;}
+  100%{opacity:0; transform:translateY(-14px) scaleX(1.15);}
+}
+.fx-svg .scr{
+  fill:none; stroke:#43342a; stroke-width:1.8; stroke-linecap:round;
+  stroke-dasharray:42; stroke-dashoffset:42; opacity:0; animation:scribble 5.4s linear infinite;
+}
+.fx-svg .sc2{animation-delay:1.5s;} .fx-svg .sc3{animation-delay:3.0s;}
+@keyframes scribble{
+  0%,4%{stroke-dashoffset:42; opacity:0;}
+  10%{opacity:1;}
+  34%{stroke-dashoffset:0; opacity:1;}
+  58%,100%{stroke-dashoffset:0; opacity:0;}
+}
+.fx-svg .note-mark ellipse{fill:#7a5c34;}
+.fx-svg .note-mark path{fill:none; stroke:#7a5c34; stroke-width:2.8; stroke-linecap:round;}
+.fx-svg .heart-shape{fill:#ff968c; stroke:#4f392c; stroke-width:1.4; stroke-linejoin:round;}
+.fx-svg .flt{opacity:0; transform-box:fill-box; transform-origin:center; animation:floatUp 4.4s ease-in-out infinite;}
+.fx-svg .fn2{animation-duration:5.2s; animation-delay:1.8s;}
+.fx-svg .heart{animation-duration:5.0s; animation-delay:.9s;}
+.fx-svg .heart2{animation-duration:4.6s; animation-delay:2.6s;}
+@keyframes floatUp{
+  0%{opacity:0; transform:translateY(6px) scale(.7);}
+  18%{opacity:1; transform:translateY(0) scale(1);}
+  65%{opacity:.95;}
+  100%{opacity:0; transform:translateY(-22px) scale(1.02);}
+}
+.fx-svg .tw{fill:#ffd85a; stroke:#8a6a1f; stroke-width:1.2; transform-box:fill-box; transform-origin:center; animation:twinkle 3.2s ease-in-out infinite;}
+.fx-svg .tw2{animation-delay:1.1s;} .fx-svg .tw3{animation-delay:2.0s;} .fx-svg .tw4{animation-delay:.5s;} .fx-svg .tw5{animation-delay:1.6s;}
+@keyframes twinkle{0%,100%{transform:scale(.35); opacity:.15;} 50%{transform:scale(1); opacity:1;}}
+.fx-svg .zz{font-family:var(--f-title); fill:#6d5a48; opacity:0; transform-box:fill-box; transform-origin:center; animation:zzzUp 3.8s ease-out infinite;}
+.fx-svg .z2{animation-delay:1.25s;} .fx-svg .z3{animation-delay:2.5s;}
+@keyframes zzzUp{
+  0%{opacity:0; transform:translate(0,4px) scale(.7);}
+  20%{opacity:.95;}
+  100%{opacity:0; transform:translate(12px,-24px) scale(1.05);}
+}
+.fx-svg .cat-breath{transform-box:fill-box; transform-origin:center; animation:breathe 4.2s ease-in-out infinite;}
+@keyframes breathe{0%,100%{opacity:0; transform:scale(1,1);} 50%{opacity:.24; transform:scale(1.06,1.12);}}
+.fx-svg .lamp-glow{opacity:.6; animation:lampGlow 6.5s ease-in-out infinite;}
+@keyframes lampGlow{0%,100%{opacity:.45;} 50%{opacity:.95;}}
+.fx-svg .motes circle{fill:#fff6d8; opacity:0; animation:moteFloat 7s ease-in-out infinite;}
+@keyframes moteFloat{
+  0%{opacity:0; transform:translate(0,4px);}
+  30%{opacity:.85;}
+  70%{opacity:.5;}
+  100%{opacity:0; transform:translate(8px,-14px);}
+}
+
+.stage.is-paused .street-layer *,
+.stage.is-paused .steam path,
+.stage.is-paused .fx-svg *{animation-play-state:paused;}
+
+/* 하단 바: 두들 스타일 볼륨 조절 바 */
+.vol-btn{
+  flex:none; width:48px; height:48px; border:3px solid var(--ink); border-radius:14px;
+  background:#fffdf6; box-shadow:var(--shadow-sm); padding:0;
+  display:flex; align-items:center; justify-content:center; cursor:pointer; touch-action:manipulation;
+  transition:transform .07s ease, box-shadow .07s ease, background .15s ease;
+}
+.vol-btn svg{width:25px; height:25px; color:var(--ink);}
+.vol-btn:active{transform:translate(2px,2px); box-shadow:1px 1px 0 var(--ink);}
+.vol-btn[aria-pressed="true"]{background:var(--blush);}
+.vol-track{position:relative; flex:1; min-width:0; height:46px; display:flex; align-items:center;}
+.vol-rail{
+  position:absolute; left:2px; right:2px; height:18px; border:2.5px solid var(--ink); border-radius:99px;
+  background:#fff; box-shadow:2.5px 2.5px 0 var(--ink); overflow:hidden; pointer-events:none;
+}
+.vol-rail i{
+  display:block; height:100%; width:var(--p,50%);
+  background:repeating-linear-gradient(45deg, #ffc94d 0 7px, #ffab24 7px 14px);
+  transition:width .05s linear;
+}
+.vol-range{
+  position:relative; z-index:1; width:100%; height:46px; margin:0; padding:0;
+  background:transparent; -webkit-appearance:none; appearance:none; cursor:pointer; touch-action:manipulation;
+}
+.vol-range::-webkit-slider-runnable-track{height:46px; background:transparent; border:none;}
+.vol-range::-webkit-slider-thumb{
+  -webkit-appearance:none; appearance:none; width:30px; height:30px; margin-top:0; border-radius:50%;
+  background:var(--cream); border:3px solid var(--ink); box-shadow:2px 2px 0 var(--ink); cursor:pointer;
+}
+.vol-range::-moz-range-track{height:46px; background:transparent; border:none;}
+.vol-range::-moz-range-thumb{
+  width:26px; height:26px; border-radius:50%; background:var(--cream); border:3px solid var(--ink);
+  box-shadow:2px 2px 0 var(--ink); cursor:pointer;
+}
+.vol-pct{
+  flex:none; min-width:50px; text-align:right; font-family:var(--f-mono); font-weight:700;
+  font-size:16px; letter-spacing:.01em; color:var(--ink);
+}
+
+/* 확인 모달 (음료 새로 주문) */
+.modal-veil, .done-veil{
+  position:fixed; inset:0; z-index:40; display:flex; align-items:center; justify-content:center;
+  padding:20px; background:rgba(34,32,29,.5);
+}
+.modal-veil{animation:veilIn .18s ease both;}
+.modal-card{
+  width:min(100%, 330px); background:var(--cream); border:3px solid var(--ink); border-radius:20px;
+  box-shadow:6px 6px 0 var(--ink); padding:20px 18px 18px; text-align:center;
+  animation:popIn .22s cubic-bezier(.3,1.5,.5,1) both;
+}
+@keyframes popIn{from{transform:scale(.85) rotate(-2deg); opacity:0;} to{transform:none; opacity:1;}}
+@keyframes veilIn{from{opacity:0;} to{opacity:1;}}
+.modal-ic{
+  width:62px; height:62px; margin:0 auto 6px; border-radius:50%; background:var(--butter);
+  border:3px solid var(--ink); display:flex; align-items:center; justify-content:center; box-shadow:3px 3px 0 var(--ink);
+}
+.modal-ic svg{width:32px; height:32px; color:var(--ink);}
+.modal-card h3{font-family:var(--f-title); font-size:22px; margin:4px 0 6px; font-weight:400;}
+.modal-card p{margin:0 0 14px; font-size:14px; line-height:1.5; color:#514a3e;}
+.modal-card p b{font-family:var(--f-title); font-weight:400; color:var(--ink);}
+.modal-actions{display:flex; gap:8px;}
+.modal-actions .btn{flex:1; font-size:16px; padding:12px 8px; min-height:50px;}
+
+/* 완료 축하 화면 */
+.done-veil{background:rgba(34,32,29,.55); overflow-y:auto;}
+.done-veil.show .done-card{animation:popIn .3s cubic-bezier(.3,1.5,.5,1) both;}
+.done-card{
+  position:relative; width:min(100%, 340px); background:#fffdf6; border:3px solid var(--ink);
+  border-radius:20px; box-shadow:6px 6px 0 var(--ink); padding:54px 18px 18px; text-align:center;
+}
+.done-stamp{
+  position:absolute; left:50%; top:-34px; width:98px; height:98px; margin-left:-49px;
+  border-radius:50%; border:4px solid var(--accent); color:var(--accent); background:rgba(255,253,246,.94);
+  display:flex; align-items:center; justify-content:center; transform:rotate(-12deg);
+  box-shadow:0 0 0 3px var(--accent) inset, 0 0 0 3px #fffdf6, 0 0 0 6px var(--accent);
+  font-family:var(--f-title); font-size:22px; line-height:1.05;
+}
+.done-veil.show .done-stamp{animation:stampIn .45s cubic-bezier(.2,1.7,.5,1) both;}
+@keyframes stampIn{0%{transform:rotate(-24deg) scale(1.9); opacity:0;} 70%{transform:rotate(-10deg) scale(.94); opacity:1;} 100%{transform:rotate(-12deg) scale(1); opacity:1;}}
+.done-kicker{font-family:var(--f-mono); font-size:10.5px; letter-spacing:.18em; color:#7a6f5e; margin:0 0 2px;}
+.done-card h3{font-family:var(--f-title); font-size:27px; margin:0 0 8px; font-weight:400; color:var(--ink);}
+.done-goal{
+  margin:0 0 12px; font-family:var(--f-hand); font-size:19px; line-height:1.35; color:#514a3e;
+  background:#ffeb86; border:2.5px solid var(--ink); border-radius:6px; padding:8px 10px;
+  transform:rotate(-1.2deg); box-shadow:3px 3px 0 var(--ink); word-break:break-word;
+}
+.done-receipt{
+  font-family:var(--f-mono); font-size:13.5px; border:2.5px dashed #9a8f7c; border-radius:10px;
+  padding:8px 12px; text-align:left; margin-bottom:14px;
+}
+.done-count b{font-size:17px;}
+.done-actions{display:flex; flex-direction:column; gap:9px;}
+.done-actions .btn{font-size:17px; min-height:50px;}
+
+/* 토스트 */
+.toast{
+  position:fixed; left:50%; bottom:calc(26px + env(safe-area-inset-bottom)); transform:translateX(-50%) translateY(10px);
+  z-index:60; background:var(--ink); color:#fffaf0; font-family:var(--f-body); font-size:13.5px;
+  padding:10px 16px; border-radius:999px; opacity:0; pointer-events:none; transition:opacity .2s ease, transform .2s ease;
+  max-width:calc(100vw - 40px); text-align:center;
+}
+.toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+/* ---------- 넓은 화면: 중앙 카페 무대 ---------- */
+@media (min-width:760px){
+  body{
+    background:
+      radial-gradient(60% 50% at 0% 0%, rgba(255,230,163,.8), transparent 60%),
+      radial-gradient(60% 50% at 100% 100%, rgba(207,233,216,.8), transparent 60%),
+      radial-gradient(50% 40% at 100% 0%, rgba(255,211,207,.6), transparent 60%),
+      var(--paper);
+  }
+  .screen.active{min-height:100dvh;}
+  .screen-focus{align-items:center; justify-content:center; padding:14px 16px; height:100dvh;}
+  .focus-col{width:min(100%, 470px); height:100%; max-height:100%;}
+  .stage{border:3px solid var(--ink); border-radius:22px; box-shadow:6px 6px 0 var(--ink); flex:1 1 0; min-height:0;}
+  .focus-bar{border:3px solid var(--ink); border-radius:16px; margin-top:10px; box-shadow:4px 4px 0 var(--ink); padding-bottom:8px;}
+  .receipt-wrap{padding-top:10px;}
+}
+@media (min-width:760px) and (max-height:640px){
+  .focus-col{width:min(100%, 360px);}
+}
+@media (prefers-reduced-motion:reduce){
+  .street-layer *, .steam path, .fx-svg *, .bg-arrow{animation:none !important;}
+  .size-photo img{transition:none !important;}
+}
+</style>
+</head>
+<body>
+<!-- 인라인 SVG 아이콘 모음 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-cup" viewBox="0 0 40 40">
+      <g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 15 L28 15 L25.8 34 Q25.4 36.5 23 36.5 L17 36.5 Q14.6 36.5 14.2 34 Z"/>
+        <path d="M10 15 L30 15"/>
+        <path d="M19 15 L21.5 6.5"/>
+      </g>
+    </symbol>
+    <symbol id="i-toilet" viewBox="0 0 40 40">
+      <g fill="currentColor">
+        <circle cx="11.5" cy="8.6" r="3.9"/>
+        <rect x="7.4" y="13.8" width="8.2" height="12.5" rx="3"/>
+        <rect x="8.1" y="24" width="3.1" height="12.2" rx="1.55"/>
+        <rect x="11.8" y="24" width="3.1" height="12.2" rx="1.55"/>
+        <circle cx="28.5" cy="8.6" r="3.9"/>
+        <path d="M28.5 13.4 Q29.9 13.4 30.5 14.9 L35.7 29.1 Q36.1 30.4 34.6 30.4 H22.4 Q20.9 30.4 21.3 29.1 L26.5 14.9 Q27.1 13.4 28.5 13.4 Z"/>
+        <rect x="25.5" y="29" width="2.7" height="7.4" rx="1.35"/>
+        <rect x="28.8" y="29" width="2.7" height="7.4" rx="1.35"/>
+      </g>
+    </symbol>
+    <symbol id="i-clean" viewBox="0 0 40 40">
+      <g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="7" y="9" width="18" height="21" rx="2.5"/>
+        <circle cx="16" cy="19.5" r="4"/>
+        <path d="M31 10 L31 18 M27 14 L35 14"/>
+      </g>
+    </symbol>
+    <symbol id="i-terrace" viewBox="0 0 40 40">
+      <g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="20" cy="15" r="5.5"/>
+        <path d="M20 4.5 L20 7 M20 23 L20 25.5 M9.5 15 L12 15 M28 15 L30.5 15 M12.5 7.5 L14.3 9.3 M25.7 20.7 L27.5 22.5 M27.5 7.5 L25.7 9.3 M14.3 20.7 L12.5 22.5"/>
+        <path d="M6 31 H34 M10 35.5 H16 M22 35.5 H30"/>
+      </g>
+    </symbol>
+    <symbol id="i-library" viewBox="0 0 40 40">
+      <g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 12 Q13 8.5 6 11 L6 29 Q13 26.5 20 30 Q27 26.5 34 29 L34 11 Q27 8.5 20 12 Z"/>
+        <path d="M20 12 L20 30"/>
+      </g>
+    </symbol>
+    <symbol id="i-sound-on" viewBox="0 0 40 40">
+      <g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 16 H12 L19 10 V30 L12 24 H6 Z"/>
+        <path d="M24 15 Q28 20 24 25"/>
+        <path d="M29 11 Q36 20 29 29"/>
+      </g>
+    </symbol>
+    <symbol id="i-sound-off" viewBox="0 0 40 40">
+      <g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 16 H12 L19 10 V30 L12 24 H6 Z"/>
+        <path d="M25 15 L34 25 M34 15 L25 25"/>
+      </g>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="M4.5 12.5 L10 18 L19.5 6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-chev-left" viewBox="0 0 24 24">
+      <path d="M15 4 L7 12 L15 20" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-chev-right" viewBox="0 0 24 24">
+      <path d="M9 4 L17 12 L9 20" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-chev-left-bold" viewBox="0 0 24 24">
+      <path d="M15.5 4 L7 12 L15.5 20" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-chev-right-bold" viewBox="0 0 24 24">
+      <path d="M8.5 4 L17 12 L8.5 20" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-keyboard" viewBox="0 0 40 40">
+      <g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4" y="11" width="32" height="19" rx="4.5"/>
+        <path d="M9.5 17 h1.2 M15 17 h1.2 M20.5 17 h1.2 M26 17 h1.2 M30.5 17 h1.2"/>
+        <path d="M11 22.5 h13 M29 22.5 h1.2"/>
+      </g>
+    </symbol>
+    <symbol id="i-book" viewBox="0 0 40 40">
+      <g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 13 Q13 9 5.5 11.5 V29.5 Q13 27 20 30.5 Q27 27 34.5 29.5 V11.5 Q27 9 20 13 Z"/>
+        <path d="M20 13 V30.5"/>
+        <path d="M9.5 17 Q13 16 16.5 17.5 M23.5 17.5 Q27 16 30.5 17"/>
+      </g>
+    </symbol>
+    <symbol id="i-pencil" viewBox="0 0 40 40">
+      <g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 31 L12.6 21.6 L24.6 9.6 Q26.3 7.9 28 9.6 L30.4 12 Q32.1 13.7 30.4 15.4 L18.4 27.4 Z"/>
+        <path d="M12.6 21.6 L18.4 27.4"/>
+        <path d="M24.6 9.6 L30.4 15.4"/>
+      </g>
+    </symbol>
+    <symbol id="i-rain" viewBox="0 0 40 40">
+      <g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 21 H29.5 Q35 21 35 16 Q35 11.5 30.5 11 Q29.5 5.5 23 5.5 Q17.5 5.5 15.5 10.5 Q9 10 9 15.5 Q9 21 12 21 Z"/>
+        <path d="M13.5 25.5 L12 30 M20 25.5 L18.5 31.5 M26.5 25.5 L25 30"/>
+      </g>
+    </symbol>
+    <symbol id="i-music" viewBox="0 0 40 40">
+      <g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 27 V11 L31 8 V24"/>
+        <path d="M15 15.5 L31 12.5"/>
+        <ellipse cx="11" cy="27.5" rx="4.2" ry="3.2"/>
+        <ellipse cx="27" cy="24.5" rx="4.2" ry="3.2"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<main id="app">
+
+  <!-- ================= 1. 입구 (카페 외관만) ================= -->
+  <section class="screen screen-entry active" id="screen-entry" aria-label="카페 입구">
+    <div class="entry-wrap">
+      <div class="exterior-frame" id="exteriorFrame" role="button" tabindex="0" aria-label="카페에 들어가기">
+        <img class="exterior-img" src="assets/cafe-exterior.webp" width="895" height="1120" alt="cafe pomodoro 카페 외관 — 오른쪽 흰 A자 입간판에 Jinny_us, est. 2026" draggable="false">
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 2. 메뉴 ================= -->
+  <section class="screen screen-menu" id="screen-menu" aria-label="음료 고르기">
+    <header class="topbar">
+      <button class="round-btn" type="button" data-back="entry" aria-label="입구로 돌아가기">←</button>
+      <span class="spacer" aria-hidden="true"></span>
+    </header>
+    <div class="board menu-board">
+      <h2 class="board-title">음료를 골라주세요.</h2>
+      <div class="menu-grid" id="menuGrid"></div>
+    </div>
+    <div class="board-cta">
+      <button class="btn btn-wide" id="btnMenuNext" type="button" disabled>다음 -&gt;</button>
+    </div>
+  </section>
+
+  <!-- ================= 3. 사이즈 (집중 시간) ================= -->
+  <section class="screen screen-size" id="screen-size" aria-label="음료 사이즈 고르기">
+    <header class="topbar">
+      <button class="round-btn" type="button" data-back="menu" aria-label="메뉴로 돌아가기">←</button>
+      <h2 class="topbar-h">사이즈 고르기</h2>
+      <span class="spacer" aria-hidden="true"></span>
+    </header>
+    <div class="board size-board">
+      <div class="size-photo" id="sizePhoto"><img id="sizeDrinkImg" src="assets/drink-americano.webp" alt="선택한 음료"></div>
+      <div class="size-list" id="sizeList"></div>
+    </div>
+    <div class="board-cta">
+      <button class="btn btn-wide" id="btnSizeNext" type="button" disabled>다음 -&gt;</button>
+    </div>
+  </section>
+
+  <!-- ================= 4. 영수증 ================= -->
+  <section class="screen screen-receipt" id="screen-receipt" aria-label="주문 영수증">
+    <header class="topbar">
+      <button class="round-btn" type="button" data-back="size" aria-label="사이즈로 돌아가기">←</button>
+      <span class="spacer" aria-hidden="true"></span>
+    </header>
+    <div class="receipt-wrap">
+      <article class="receipt" aria-label="주문 영수증">
+        <div class="receipt-head">
+          <div class="receipt-logo">CAFE POMODORO</div>
+          <div class="receipt-sub">주문 영수증</div>
+        </div>
+        <div class="dash"></div>
+        <div class="r-row"><span>주문번호</span><b id="rcNo">No. 0000</b></div>
+        <div class="r-row"><span>주문 시각</span><b id="rcTime">-</b></div>
+        <div class="dash"></div>
+        <div class="r-item">
+          <span class="r-item-name" id="rcDrink">-</span>
+          <span class="r-item-qty">× 1</span>
+        </div>
+        <div class="r-row"><span>사이즈 (집중 시간)</span><b id="rcSize">-</b></div>
+        <div class="dash"></div>
+        <div class="r-nick">
+          <label for="rcNick">NICKNAME</label>
+          <input id="rcNick" type="text" maxlength="12" placeholder="닉네임을 적어 주세요" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="dash"></div>
+        <p class="r-note">오늘의 한 잔이<br>차분한 집중을 데려오길 :)</p>
+        <svg class="barcode" id="rcBarcode" viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div class="r-barcode-num" id="rcBarcodeNum">0000 0000 0000</div>
+      </article>
+      <button class="btn btn-wide" id="btnToPostit" type="button">다음 -&gt;</button>
+    </div>
+  </section>
+
+  <!-- ================= 5. 포스트잇 (오늘의 집중 목표) ================= -->
+  <section class="screen screen-postit" id="screen-postit" aria-label="오늘의 집중 목표 적기">
+    <header class="topbar">
+      <button class="round-btn" type="button" data-back="receipt" aria-label="영수증으로 돌아가기">←</button>
+      <h2 class="topbar-h">포스트잇</h2>
+      <span class="spacer" aria-hidden="true"></span>
+    </header>
+    <div class="postit-wrap">
+      <div class="postit-card">
+        <span class="tape tape-a" aria-hidden="true"></span>
+        <span class="tape tape-b" aria-hidden="true"></span>
+        <label class="postit-label" for="goalInput">오늘의 집중 목표</label>
+        <textarea id="goalInput" maxlength="90" rows="3" placeholder="예) 기아 자소서 3번 문항 끝내기"></textarea>
+        <div class="postit-sign" id="postitSign">by. 지니</div>
+      </div>
+      <button class="btn btn-wide" id="btnEnterFocus" type="button">다음 -&gt;</button>
+    </div>
+  </section>
+
+  <!-- ================= 6. 집중 화면 ================= -->
+  <section class="screen screen-focus" id="screen-focus" aria-label="집중 화면">
+    <div class="focus-col">
+      <div class="stage" id="stage" data-bg="clean">
+        <div class="scene" id="scene">
+          <img class="bg-img" id="bgA" alt="" draggable="false">
+          <img class="bg-img" id="bgB" alt="" draggable="false">
+
+          <!-- 카페: 4마리 헤드폰 캐릭터의 작은 테이블 위 실사 음료 컷아웃 4종 -->
+          <div class="cafe-drinks" id="cafeDrinks" aria-hidden="true">
+            <img class="cafe-drink" src="assets/drink-americano.webp" alt="" style="left:46.89%; bottom:60.42%; height:5.5%;" draggable="false">
+            <img class="cafe-drink" src="assets/drink-latte.webp" alt="" style="left:56.44%; bottom:60.08%; height:5.33%;" draggable="false">
+            <img class="cafe-drink" src="assets/drink-matcha.webp" alt="" style="left:42.22%; bottom:39.25%; height:6.33%;" draggable="false">
+            <img class="cafe-drink" src="assets/drink-strawberry.webp" alt="" style="left:58%; bottom:38.58%; height:6.33%;" draggable="false">
+          </div>
+
+          <!-- 카페: 캐릭터 4마리 주변 미세 애니메이션 (반짝임·음표·하트) -->
+          <div class="fx fxc" aria-hidden="true">
+            <svg class="fx-svg" viewBox="0 0 900 1200" preserveAspectRatio="none">
+              <!-- 반짝임: 노트북 2 · 책 2 옆 -->
+              <g transform="translate(372 391)"><path class="tw tw1" d="M0 -10 L2.4 -2.4 L10 0 L2.4 2.4 L0 10 L-2.4 2.4 L-10 0 L-2.4 -2.4 Z"/></g>
+              <g transform="translate(345 661)"><path class="tw tw2" d="M0 -9 L2.2 -2.2 L9 0 L2.2 2.2 L0 9 L-2.2 2.2 L-9 0 L-2.2 -2.2 Z"/></g>
+              <g transform="translate(586 377)"><path class="tw tw3" d="M0 -9 L2.2 -2.2 L9 0 L2.2 2.2 L0 9 L-2.2 2.2 L-9 0 L-2.2 -2.2 Z"/></g>
+              <g transform="translate(560 641)"><path class="tw tw4" d="M0 -8 L2 -2 L8 0 L2 2 L0 8 L-2 2 L-8 0 L-2 -2 Z"/></g>
+              <!-- 음표: 노트북으로 작업하는 두 마리 -->
+              <g transform="translate(360 317)"><g class="flt fn1"><g class="note-mark"><ellipse cx="0" cy="0" rx="7" ry="5"/><path d="M6 -1 L6 -24 Q13 -20 14 -10"/></g></g></g>
+              <g transform="translate(388 587)"><g class="flt fn2"><g class="note-mark"><ellipse cx="0" cy="0" rx="6.4" ry="4.6"/><path d="M5.5 -1 L5.5 -22 Q12 -18 13 -9"/></g></g></g>
+              <!-- 하트: 책 읽는 두 마리 -->
+              <g transform="translate(735 297)"><g class="flt heart"><path class="heart-shape" d="M0 5 C-9 -2 -6 -11 0 -5 C6 -11 9 -2 0 5 Z"/></g></g>
+              <g transform="translate(548 545)"><g class="flt heart2"><path class="heart-shape" d="M0 5 C-9 -2 -6 -11 0 -5 C6 -11 9 -2 0 5 Z"/></g></g>
+            </svg>
+          </div>
+
+          <!-- 도서관: 캐릭터 미세 애니메이션 -->
+          <div class="fx fxl" aria-hidden="true">
+            <svg class="fx-svg" viewBox="0 0 900 1200" preserveAspectRatio="none">
+              <defs>
+                <radialGradient id="fxLampGrad" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#fff3b8" stop-opacity=".9"/>
+                  <stop offset="45%" stop-color="#ffe9a0" stop-opacity=".4"/>
+                  <stop offset="100%" stop-color="#ffe9a0" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+              <!-- 스탠드 조명 숨쉬기 -->
+              <circle class="lamp-glow" cx="322" cy="478" r="168" fill="url(#fxLampGrad)"/>
+              <!-- 책장 넘김: 앞쪽 보라 책(두 장), 뒤쪽 책 두 권 -->
+              <path class="pg pgL1" d="M743 632 L787 622 L792 657 L747 671 Z"/>
+              <path class="pg pgL2" d="M743 632 L787 622 L792 657 L747 671 Z"/>
+              <path class="pg pgK" d="M821 555 L851 550 L856 575 L820 584 Z"/>
+              <path class="pg pgJ" d="M621 521 L641 518 L642 545 L621 551 Z"/>
+              <!-- 잠자는 고양이: 숨쉬기 + zzz -->
+              <g transform="rotate(-8 572 800)"><ellipse class="cat-breath" cx="572" cy="800" rx="36" ry="17" fill="#fff8e4"/></g>
+              <g transform="translate(577 778)"><text class="zz z1" x="0" y="0" font-size="17">z</text></g>
+              <g transform="translate(589 767)"><text class="zz z2" x="0" y="0" font-size="21">z</text></g>
+              <g transform="translate(607 753)"><text class="zz z3" x="0" y="0" font-size="26">z</text></g>
+              <!-- 창가 먼지 -->
+              <g class="motes">
+                <circle cx="642" cy="318" r="2.6" style="animation-delay:0s"/>
+                <circle cx="668" cy="356" r="2" style="animation-delay:1.3s"/>
+                <circle cx="702" cy="300" r="2.8" style="animation-delay:2.4s"/>
+                <circle cx="724" cy="344" r="2.2" style="animation-delay:3.2s"/>
+                <circle cx="748" cy="392" r="2.6" style="animation-delay:4.1s"/>
+                <circle cx="676" cy="418" r="2" style="animation-delay:5s"/>
+              </g>
+              <!-- 반짝임·하트 -->
+              <g transform="translate(566 478)"><path class="tw tw4" d="M0 -9 L2.2 -2.2 L9 0 L2.2 2.2 L0 9 L-2.2 2.2 L-9 0 L-2.2 -2.2 Z"/></g>
+              <g transform="translate(688 566)"><path class="tw tw5" d="M0 -8 L2 -2 L8 0 L2 2 L0 8 L-2 2 L-8 0 L-2 -2 Z"/></g>
+              <g transform="translate(722 548)"><g class="flt heart"><path class="heart-shape" d="M0 5 C-9 -2 -6 -11 0 -5 C6 -11 9 -2 0 5 Z"/></g></g>
+              <g transform="translate(556 470)"><g class="flt fn2"><g class="note-mark"><ellipse cx="0" cy="0" rx="6.4" ry="4.6"/><path d="M5.5 -1 L5.5 -22 Q12 -18 13 -9"/></g></g></g>
+              <g transform="translate(842 494)"><path class="tw tw2" d="M0 -8 L2 -2 L8 0 L2 2 L0 8 L-2 2 L-8 0 L-2 -2 Z"/></g>
+            </svg>
+          </div>
+
+          <!-- 테라스: 도로 위 두들 자동차 + 인도 위 걷는 사람들 -->
+          <div class="street-layer" id="streetLayer" aria-hidden="true">
+            <div class="walk-side">
+              <div class="walker" style="--dur:21s; --delay:-3s; --c:#ffd3cf;">
+                <svg viewBox="0 0 48 84">
+                  <path class="wk-leg wk-leg-a" d="M19 66 L18 80"/>
+                  <path class="wk-leg wk-leg-b" d="M29 66 L30 80"/>
+                  <path class="wk-body" style="--c:#ffd3cf" d="M24 4 C36 4 42 13 42 26 C42 42 41 60 40 66 C39 71 33 73 24 73 C15 73 9 71 8 66 C7 60 6 42 6 26 C6 13 12 4 24 4 Z"/>
+                  <circle cx="17" cy="27" r="2.6" fill="#22201d"/><circle cx="31" cy="27" r="2.6" fill="#22201d"/>
+                  <circle cx="12.5" cy="34" r="3.2" fill="#ff9f96" opacity=".8"/><circle cx="35.5" cy="34" r="3.2" fill="#ff9f96" opacity=".8"/>
+                  <path d="M21 33 Q24 36 27 33" fill="none" stroke="#22201d" stroke-width="2.4" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div class="walker left" style="--dur:26s; --delay:-11s; --c:#cfe9d8;">
+                <svg viewBox="0 0 48 84">
+                  <path class="wk-leg wk-leg-a" d="M19 66 L18 80"/>
+                  <path class="wk-leg wk-leg-b" d="M29 66 L30 80"/>
+                  <path class="wk-body" d="M24 4 C36 4 42 13 42 26 C42 42 41 60 40 66 C39 71 33 73 24 73 C15 73 9 71 8 66 C7 60 6 42 6 26 C6 13 12 4 24 4 Z"/>
+                  <circle cx="17" cy="27" r="2.6" fill="#22201d"/><circle cx="31" cy="27" r="2.6" fill="#22201d"/>
+                  <circle cx="12.5" cy="34" r="3.2" fill="#ff9f96" opacity=".8"/><circle cx="35.5" cy="34" r="3.2" fill="#ff9f96" opacity=".8"/>
+                  <path d="M21 34 Q24 36 27 34" fill="none" stroke="#22201d" stroke-width="2.4" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div class="walker" style="--dur:17s; --delay:-9s; --c:#ffe6a3;">
+                <svg viewBox="0 0 48 84">
+                  <path class="wk-leg wk-leg-a" d="M19 66 L18 80"/>
+                  <path class="wk-leg wk-leg-b" d="M29 66 L30 80"/>
+                  <path class="wk-body" d="M24 4 C36 4 42 13 42 26 C42 42 41 60 40 66 C39 71 33 73 24 73 C15 73 9 71 8 66 C7 60 6 42 6 26 C6 13 12 4 24 4 Z"/>
+                  <circle cx="17" cy="27" r="2.6" fill="#22201d"/><circle cx="31" cy="27" r="2.6" fill="#22201d"/>
+                  <circle cx="12.5" cy="34" r="3.2" fill="#ff9f96" opacity=".8"/><circle cx="35.5" cy="34" r="3.2" fill="#ff9f96" opacity=".8"/>
+                  <path d="M21 33 Q24 36 27 33" fill="none" stroke="#22201d" stroke-width="2.4" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div class="dog" style="--dur:21s; --delay:-2.1s;">
+                <svg viewBox="0 0 60 40">
+                  <path class="dg-leg dg-la" d="M15 26 L14 37"/>
+                  <path class="dg-leg dg-lb" d="M23 26 L24 37"/>
+                  <path class="dg-leg dg-lc" d="M36 26 L35 37"/>
+                  <path class="dg-leg dg-ld" d="M44 26 L45 37"/>
+                  <path d="M13 18 C13 11 20 9 27 11 C33 9 38 11 40 15 C44 10 52 12 52 18 C52 25 46 27 40 26 C34 29 20 29 15 25 C11 25 11 21 13 18 Z" fill="#fffaf0" stroke="#22201d" stroke-width="3.4" stroke-linejoin="round"/>
+                  <path d="M15 13 L11 8 L18 9" fill="#fffaf0" stroke="#22201d" stroke-width="3.2" stroke-linejoin="round"/>
+                  <circle cx="47" cy="17" r="1.8" fill="#22201d"/>
+                  <circle cx="51" cy="21" r="1.6" fill="#22201d"/>
+                </svg>
+              </div>
+            </div>
+            <div class="road-side">
+              <div class="car far" style="--dur:16s; --delay:-2s; --c:#bfe0f2;">
+                <svg viewBox="0 0 140 64">
+                  <ellipse cx="70" cy="58" rx="56" ry="4" fill="rgba(34,32,29,.16)"/>
+                  <path d="M8 46 L8 35 Q8 28 17 27 L34 25 L48 11 Q52 6 60 6 L84 6 Q92 6 96 12 L108 25 L123 27 Q132 28 132 36 L132 46 Q132 50 126 50 L14 50 Q8 50 8 46 Z" fill="var(--c,#ffd3cf)" stroke="#22201d" stroke-width="4.5" stroke-linejoin="round"/>
+                  <path d="M54 13 L82 13 Q87 13 90 17 L99 26 L50 26 L52 16 Q52.5 13 54 13 Z" fill="#fffaf0" stroke="#22201d" stroke-width="3.4" stroke-linejoin="round"/>
+                  <path d="M72 13 L72 26" stroke="#22201d" stroke-width="3"/>
+                  <circle cx="38" cy="50" r="10.5" fill="#3a342d" stroke="#22201d" stroke-width="4"/>
+                  <circle cx="38" cy="50" r="3.6" fill="#fffaf0"/>
+                  <circle cx="103" cy="50" r="10.5" fill="#3a342d" stroke="#22201d" stroke-width="4"/>
+                  <circle cx="103" cy="50" r="3.6" fill="#fffaf0"/>
+                  <circle cx="127" cy="37" r="4.2" fill="#ffe6a3" stroke="#22201d" stroke-width="2.8"/>
+                </svg>
+              </div>
+              <div class="car far" style="--dur:23s; --delay:-15s; --c:#ffd9a8;">
+                <svg viewBox="0 0 140 64">
+                  <ellipse cx="70" cy="58" rx="56" ry="4" fill="rgba(34,32,29,.16)"/>
+                  <path d="M8 46 L8 35 Q8 28 17 27 L34 25 L48 11 Q52 6 60 6 L84 6 Q92 6 96 12 L108 25 L123 27 Q132 28 132 36 L132 46 Q132 50 126 50 L14 50 Q8 50 8 46 Z" fill="var(--c,#ffd3cf)" stroke="#22201d" stroke-width="4.5" stroke-linejoin="round"/>
+                  <path d="M54 13 L82 13 Q87 13 90 17 L99 26 L50 26 L52 16 Q52.5 13 54 13 Z" fill="#fffaf0" stroke="#22201d" stroke-width="3.4" stroke-linejoin="round"/>
+                  <path d="M72 13 L72 26" stroke="#22201d" stroke-width="3"/>
+                  <circle cx="38" cy="50" r="10.5" fill="#3a342d" stroke="#22201d" stroke-width="4"/>
+                  <circle cx="38" cy="50" r="3.6" fill="#fffaf0"/>
+                  <circle cx="103" cy="50" r="10.5" fill="#3a342d" stroke="#22201d" stroke-width="4"/>
+                  <circle cx="103" cy="50" r="3.6" fill="#fffaf0"/>
+                  <circle cx="127" cy="37" r="4.2" fill="#ffe6a3" stroke="#22201d" stroke-width="2.8"/>
+                </svg>
+              </div>
+              <div class="car left" style="--dur:19s; --delay:-5s; --c:#ffd3cf;">
+                <svg viewBox="0 0 140 64">
+                  <ellipse cx="70" cy="58" rx="56" ry="4" fill="rgba(34,32,29,.16)"/>
+                  <path d="M8 46 L8 35 Q8 28 17 27 L34 25 L48 11 Q52 6 60 6 L84 6 Q92 6 96 12 L108 25 L123 27 Q132 28 132 36 L132 46 Q132 50 126 50 L14 50 Q8 50 8 46 Z" fill="var(--c,#ffd3cf)" stroke="#22201d" stroke-width="4.5" stroke-linejoin="round"/>
+                  <path d="M54 13 L82 13 Q87 13 90 17 L99 26 L50 26 L52 16 Q52.5 13 54 13 Z" fill="#fffaf0" stroke="#22201d" stroke-width="3.4" stroke-linejoin="round"/>
+                  <path d="M72 13 L72 26" stroke="#22201d" stroke-width="3"/>
+                  <circle cx="38" cy="50" r="10.5" fill="#3a342d" stroke="#22201d" stroke-width="4"/>
+                  <circle cx="38" cy="50" r="3.6" fill="#fffaf0"/>
+                  <circle cx="103" cy="50" r="10.5" fill="#3a342d" stroke="#22201d" stroke-width="4"/>
+                  <circle cx="103" cy="50" r="3.6" fill="#fffaf0"/>
+                  <circle cx="127" cy="37" r="4.2" fill="#ffe6a3" stroke="#22201d" stroke-width="2.8"/>
+                </svg>
+              </div>
+              <div class="car left" style="--dur:27s; --delay:-20s; --c:#cfe9d8;">
+                <svg viewBox="0 0 140 64">
+                  <ellipse cx="70" cy="58" rx="56" ry="4" fill="rgba(34,32,29,.16)"/>
+                  <path d="M8 46 L8 35 Q8 28 17 27 L34 25 L48 11 Q52 6 60 6 L84 6 Q92 6 96 12 L108 25 L123 27 Q132 28 132 36 L132 46 Q132 50 126 50 L14 50 Q8 50 8 46 Z" fill="var(--c,#ffd3cf)" stroke="#22201d" stroke-width="4.5" stroke-linejoin="round"/>
+                  <path d="M54 13 L82 13 Q87 13 90 17 L99 26 L50 26 L52 16 Q52.5 13 54 13 Z" fill="#fffaf0" stroke="#22201d" stroke-width="3.4" stroke-linejoin="round"/>
+                  <path d="M72 13 L72 26" stroke="#22201d" stroke-width="3"/>
+                  <circle cx="38" cy="50" r="10.5" fill="#3a342d" stroke="#22201d" stroke-width="4"/>
+                  <circle cx="38" cy="50" r="3.6" fill="#fffaf0"/>
+                  <circle cx="103" cy="50" r="10.5" fill="#3a342d" stroke="#22201d" stroke-width="4"/>
+                  <circle cx="103" cy="50" r="3.6" fill="#fffaf0"/>
+                  <circle cx="127" cy="37" r="4.2" fill="#ffe6a3" stroke="#22201d" stroke-width="2.8"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- 주문한 실사 음료 스티커 + 접촉 그림자 -->
+          <div class="drink-wrap" id="drinkWrap" data-drink="">
+            <svg class="steam" viewBox="0 0 60 50" aria-hidden="true">
+              <path d="M16 48 C10 40 22 34 16 26 C10 18 22 12 16 4"/>
+              <path d="M30 48 C24 40 36 34 30 26 C24 18 36 12 30 4"/>
+              <path d="M44 48 C38 40 50 34 44 26 C38 18 50 12 44 4"/>
+            </svg>
+            <span class="drink-shadow" aria-hidden="true"></span>
+            <img class="drink" id="drinkImg" src="assets/drink-americano.webp" alt="주문한 음료" draggable="false">
+          </div>
+        </div>
+
+        <!-- 상단 표지판들: 천장에서 줄로 매달린 흰색 간판 (좌=커피잔 / 우=화장실) — 그림만, 글자 없음 -->
+        <div class="focus-signs">
+          <button class="sign sign-drink" id="btnReorder" type="button" aria-label="커피잔 간판: 처음으로 돌아가 새로 주문하기">
+            <span class="sign-cord" aria-hidden="true"><svg viewBox="0 0 78 30"><path d="M39 1 L7 29"/><path d="M39 1 L71 29"/><circle cx="39" cy="2" r="2.8"/></svg></span>
+            <span class="sign-board">
+              <svg class="sign-ic" aria-hidden="true"><use href="#i-cup"/></svg>
+            </span>
+          </button>
+          <button class="sign sign-pause" id="btnPause" type="button" aria-pressed="false" aria-label="화장실: 잠깐 멈추기">
+            <span class="sign-cord" aria-hidden="true"><svg viewBox="0 0 78 30"><path d="M39 1 L7 29"/><path d="M39 1 L71 29"/><circle cx="39" cy="2" r="2.8"/></svg></span>
+            <span class="sign-board">
+              <svg class="sign-ic" aria-hidden="true"><use href="#i-toilet"/></svg>
+            </span>
+          </button>
+        </div>
+
+        <div class="mini-timer" id="miniTimer" role="timer" aria-label="집중 타이머">
+          <span class="mini-time" id="miniTime">00:00</span>
+        </div>
+
+        <!-- 좌/우 장소 이동 (화면 높이 50% 지점, 흰색 원형 + 검은색 화살표) -->
+        <button class="bg-arrow prev" id="btnBgPrev" type="button" aria-label="이전 장소"><svg aria-hidden="true"><use href="#i-chev-left-bold"/></svg></button>
+        <button class="bg-arrow next" id="btnBgNext" type="button" aria-label="다음 장소"><svg aria-hidden="true"><use href="#i-chev-right-bold"/></svg></button>
+
+        <!-- 목표 포스트잇 (왼쪽 아래) -->
+        <div class="goal-note" id="goalNote" aria-label="오늘의 집중 목표">
+          <span class="goal-bubble" id="goalBubble" aria-hidden="true">잠깐 화장실 다녀옴…</span>
+          <span class="tape tape-a" aria-hidden="true"></span>
+          <span class="tape tape-b" aria-hidden="true"></span>
+          <span class="gn-label">오늘의 목표</span>
+          <span class="gn-text" id="goalText">천천히, 한 가지에만 집중하기</span>
+        </div>
+      </div>
+
+      <!-- 하단 바: ASMR 다중 믹서 + 볼륨 조절 -->
+      <div class="focus-bar">
+        <div class="mixer" id="mixer" role="group" aria-label="ASMR 소리 고르기 (여러 개 같이 켜기)">
+          <button class="mix-btn" type="button" data-sound="typing" aria-pressed="false" style="--tint:#ffe6a3" aria-label="타자 소리">
+            <svg class="mix-ic" aria-hidden="true"><use href="#i-keyboard"/></svg><span class="mix-label">타자</span>
+          </button>
+          <button class="mix-btn" type="button" data-sound="page" aria-pressed="false" style="--tint:#cfe5f5" aria-label="책 넘기는 소리">
+            <svg class="mix-ic" aria-hidden="true"><use href="#i-book"/></svg><span class="mix-label">책</span>
+          </button>
+          <button class="mix-btn" type="button" data-sound="pen" aria-pressed="false" style="--tint:#ffd3cf" aria-label="필기 소리 (만년필·연필)">
+            <svg class="mix-ic" aria-hidden="true"><use href="#i-pencil"/></svg><span class="mix-label">필기</span>
+          </button>
+          <button class="mix-btn" type="button" data-sound="rain" aria-pressed="false" style="--tint:#ded3f0" aria-label="빗소리">
+            <svg class="mix-ic" aria-hidden="true"><use href="#i-rain"/></svg><span class="mix-label">빗소리</span>
+          </button>
+          <button class="mix-btn" type="button" data-sound="jazz" aria-pressed="false" style="--tint:#cfe9d8" aria-label="재즈 피아노">
+            <svg class="mix-ic" aria-hidden="true"><use href="#i-music"/></svg><span class="mix-label">재즈</span>
+          </button>
+        </div>
+        <div class="vol-row">
+          <button class="vol-btn" id="btnMute" type="button" aria-pressed="false" aria-label="음소거">
+            <svg aria-hidden="true"><use id="volIcon" href="#i-sound-on"/></svg>
+          </button>
+          <div class="vol-track">
+            <span class="vol-rail" aria-hidden="true"><i id="volFill"></i></span>
+            <input class="vol-range" id="volRange" type="range" min="0" max="100" step="1" value="50" aria-label="볼륨 조절">
+          </div>
+          <span class="vol-pct" id="volPct">50%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 음료 새로 주문 확인 모달 -->
+    <div class="modal-veil" id="reorderModal" hidden>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="reorderTitle">
+        <div class="modal-ic" aria-hidden="true"><svg><use href="#i-cup"/></svg></div>
+        <h3 id="reorderTitle">음료를 다 마셨나요?</h3>
+        <p>지금 집중을 접고 처음으로 돌아가<br><b>새 음료를 주문</b>할게요.</p>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" id="btnReorderCancel" type="button">계속 마시기</button>
+          <button class="btn" id="btnReorderOk" type="button">새로 주문</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 완료 축하 화면 -->
+    <div class="done-veil" id="doneOverlay" hidden>
+      <div class="done-card" role="dialog" aria-modal="true" aria-labelledby="doneTitle">
+        <div class="done-stamp" aria-hidden="true"><span>집중<br>완료</span></div>
+        <p class="done-kicker">CAFE POMODORO · TODAY</p>
+        <h3 id="doneTitle">오늘의 집중 완료!</h3>
+        <p class="done-goal" id="doneGoal">오늘의 집중</p>
+        <div class="done-receipt">
+          <div class="r-row"><span>닉네임</span><b id="doneNick">지니</b></div>
+          <div class="r-row"><span>음료</span><b id="doneDrink">-</b></div>
+          <div class="r-row"><span>함께한 시간</span><b id="doneTime">-</b></div>
+          <div class="dash"></div>
+          <div class="r-row done-count"><span>지금까지 마신 잔</span><b id="doneCups">0잔</b></div>
+          <div class="r-row"><span id="doneDrinkCupsLabel">이 음료 누적</span><b id="doneDrinkCups">0잔</b></div>
+        </div>
+        <div class="done-actions">
+          <button class="btn btn-wide" id="btnDoneAgain" type="button">한 잔 더 주문하기</button>
+          <button class="btn btn-ghost btn-wide" id="btnDoneClose" type="button">이 장면 계속 보기</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <audio id="bgmTerrace" src="assets/bgm-terrace.mp3" loop preload="auto"></audio>
+  <audio id="asmrTyping" src="assets/asmr-typing.mp3" loop preload="auto"></audio>
+  <audio id="asmrPage" src="assets/asmr-page.mp3" loop preload="auto"></audio>
+  <audio id="asmrPen" src="assets/asmr-pen.mp3" loop preload="auto"></audio>
+  <audio id="asmrRain" src="assets/asmr-rain.mp3" loop preload="auto"></audio>
+</main>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ---------- 데이터 ---------- */
+  var DRINKS = [
+    {id:'americano',  name:'아이스 아메리카노', tint:'#d9ecff', hot:false, img:'assets/drink-americano.webp'},
+    {id:'latte',      name:'카페라떼',         tint:'#f6e3c8', hot:true,  img:'assets/drink-latte.webp'},
+    {id:'matcha',     name:'말차라떼',         tint:'#d8edd0', hot:false, img:'assets/drink-matcha.webp'},
+    {id:'strawberry', name:'딸기스무디',       tint:'#ffdbe3', hot:false, img:'assets/drink-strawberry.webp'},
+    {id:'hotchoco',   name:'핫초코',           tint:'#f0dccd', hot:true,  img:'assets/drink-hotchoco.webp'},
+    {id:'herbtea',    name:'허브티',           tint:'#f7e9b8', hot:true,  img:'assets/drink-herbtea.webp'}
+  ];
+  var SIZES = [
+    {id:'30',  name:'스몰',       time:'30분',   minutes:30},
+    {id:'45',  name:'미디움',     time:'45분',   minutes:45},
+    {id:'60',  name:'라지',       time:'60분',   minutes:60},
+    {id:'inf', name:'언리미티드', time:'무제한', minutes:0}
+  ];
+  var BG_LIST = ['clean','cafe','terrace','library'];
+  var BG_FILE = {clean:'assets/bg-clean.webp', cafe:'assets/bg-cafe.webp', terrace:'assets/bg-terrace.webp', library:'assets/bg-library.webp'};
+  var KEY_NICK = 'doodle:profile:nickname';
+  var KEY_GOAL = 'doodle:draft:goal';
+  var KEY_BG = 'doodle:pref:bg';
+  var KEY_BG_VER = 'doodle:pref:bg-v2';
+  var KEY_VOL = 'doodle:pref:volume';
+  var KEY_SOUNDS = 'doodle:pref:sounds';     // 켜 둔 ASMR 믹서 조합(JSON 배열)
+  var DEFAULT_VOL = 50;
+  var SOUND_IDS = ['typing','page','pen','rain','jazz'];   // 기존 저장값에 없는 id(예: 삭제된 'fire')는 initialSounds에서 걸러진다
+  var KEY_CUPS = 'doodle:cups:';           // 항목(음료)별 누적 잔 수 키
+  var DEFAULT_NICK = '지니';
+  var DOW = ['일','월','화','수','목','금','토'];
+
+  /* ---------- 저장소 (읽기만 하는 load, 쓰기는 사용자 동작에서만) ---------- */
+  function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function lsSet(k,v){ try{ localStorage.setItem(k,String(v)); }catch(e){} }
+
+  // 새 버전 첫 진입은 예전에 저장된 배경이 있어도 '깔끔'으로 시작한다.
+  function initialBg(){
+    if(lsGet(KEY_BG_VER) !== '1') return 'clean';
+    var b = lsGet(KEY_BG);
+    return BG_LIST.indexOf(b) >= 0 ? b : 'clean';
+  }
+
+  // 저장된 볼륨(0~100). 값이 없거나 읽을 수 없으면 기본 50%.
+  function initialVolume(){
+    var raw = lsGet(KEY_VOL);
+    if(raw === null || raw === undefined || raw === '') return DEFAULT_VOL;
+    var n = parseInt(raw, 10);
+    if(isNaN(n)) return DEFAULT_VOL;
+    return Math.max(0, Math.min(100, n));
+  }
+
+  // 저장된 ASMR 믹서 조합(켜 둔 소리 id 배열). 값이 없으면 아무것도 안 켜진 무음.
+  function initialSounds(){
+    var raw = lsGet(KEY_SOUNDS);
+    if(!raw) return [];
+    try{
+      var arr = JSON.parse(raw);
+      if(!Array.isArray(arr)) return [];
+      var out = [];
+      arr.forEach(function(id){
+        if(SOUND_IDS.indexOf(id) >= 0 && out.indexOf(id) < 0) out.push(id);
+      });
+      return out;
+    }catch(e){ return []; }
+  }
+
+  var DEFAULT_SIZE = '30';   // 기본 선택은 스몰(30분)
+  var state = {
+    screen:'entry',
+    drinkId:null, sizeId:DEFAULT_SIZE,
+    orderNo:null, orderTime:null,
+    nickname: lsGet(KEY_NICK) || DEFAULT_NICK,
+    goal: lsGet(KEY_GOAL) || '',
+    bg: initialBg(),
+    volume: initialVolume(),
+    muted: false,
+    sounds: initialSounds(),
+    cups: {}
+  };
+
+  function loadCups(){
+    var total = 0;
+    DRINKS.forEach(function(d){
+      var n = parseInt(lsGet(KEY_CUPS + d.id) || '0', 10);
+      if(!(n>0)) n = 0;
+      state.cups[d.id] = n;
+      total += n;
+    });
+    return total;
+  }
+  function recordCup(drinkId){
+    var n = parseInt(lsGet(KEY_CUPS + drinkId) || '0', 10);
+    if(!(n>0)) n = 0;
+    n = n + 1;                       // 읽은 값에 1을 더해서만 저장(덮어쓰기 금지)
+    lsSet(KEY_CUPS + drinkId, n);
+    state.cups[drinkId] = n;
+    return n;
+  }
+
+  /* ---------- DOM 헬퍼 ---------- */
+  function $(id){ return document.getElementById(id); }
+  var screens = {
+    entry: $('screen-entry'), menu: $('screen-menu'), size: $('screen-size'),
+    receipt: $('screen-receipt'), postit: $('screen-postit'), focus: $('screen-focus')
+  };
+  function showScreen(name){
+    Object.keys(screens).forEach(function(k){ screens[k].classList.toggle('active', k===name); });
+    state.screen = name;
+    window.scrollTo(0,0);
+    if(name==='menu') updateMenuSelection();
+    if(name==='size') renderSizeScreen();
+    if(name==='receipt') renderReceipt();
+    if(name==='postit') renderPostit();
+    if(name==='focus') layoutScene();
+  }
+
+  var toastTimer = null;
+  function showToast(msg){
+    var t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2200);
+  }
+
+  /* ---------- 1. 입구 ---------- */
+  function enterCafe(){ showScreen('menu'); }
+  $('exteriorFrame').addEventListener('click', enterCafe);
+  $('exteriorFrame').addEventListener('keydown', function(e){
+    if(e.key==='Enter' || e.key===' '){ e.preventDefault(); enterCafe(); }
+  });
+
+  /* ---------- 2. 메뉴 ---------- */
+  function buildMenu(){
+    var grid = $('menuGrid');
+    DRINKS.forEach(function(d){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'drink-card';
+      b.dataset.drink = d.id;
+      b.style.setProperty('--tint', d.tint);
+      b.setAttribute('aria-label', d.name + ' 선택');
+      b.setAttribute('aria-pressed', 'false');
+      b.innerHTML =
+        '<span class="drink-check" aria-hidden="true"><svg><use href="#i-check"/></svg></span>' +
+        '<img src="' + d.img + '" alt="' + d.name + '" draggable="false">' +
+        '<span class="drink-name">' + d.name + '</span>';
+      b.addEventListener('click', function(){
+        if(state.drinkId !== d.id){ state.drinkId = d.id; state.sizeId = DEFAULT_SIZE; }
+        updateMenuSelection();
+      });
+      grid.appendChild(b);
+    });
+  }
+  function updateMenuSelection(){
+    var cards = document.querySelectorAll('.drink-card');
+    for(var i=0;i<cards.length;i++){
+      var on = cards[i].dataset.drink === state.drinkId;
+      cards[i].classList.toggle('selected', on);
+      cards[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    $('btnMenuNext').disabled = !state.drinkId;
+  }
+  function drinkById(id){ for(var i=0;i<DRINKS.length;i++){ if(DRINKS[i].id===id) return DRINKS[i]; } return null; }
+  function sizeById(id){ for(var i=0;i<SIZES.length;i++){ if(SIZES[i].id===id) return SIZES[i]; } return null; }
+  $('btnMenuNext').addEventListener('click', function(){
+    if(!state.drinkId) return;
+    renderSizeScreen();
+    showScreen('size');
+  });
+
+  /* ---------- 3. 사이즈 ---------- */
+  function buildSizes(){
+    var list = $('sizeList');
+    SIZES.forEach(function(s){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'size-row';
+      b.dataset.size = s.id;
+      b.setAttribute('aria-pressed', 'false');
+      b.innerHTML =
+        '<span class="sz-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 12.5 L10 18 L19.5 6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' +
+        '<span class="sz-name">' + s.name + '</span>' +
+        '<span class="sz-time">' + s.time + '</span>';
+      b.addEventListener('click', function(){
+        state.sizeId = s.id;
+        updateSizeSelection();
+      });
+      list.appendChild(b);
+    });
+  }
+  function renderSizeScreen(){
+    var d = drinkById(state.drinkId);
+    if(d){
+      $('sizeDrinkImg').src = d.img;
+      $('sizeDrinkImg').alt = d.name;
+      $('sizePhoto').style.setProperty('--tint', d.tint);
+    }
+    updateSizeSelection();
+  }
+  function updateSizeSelection(){
+    var rows = document.querySelectorAll('.size-row');
+    for(var i=0;i<rows.length;i++){
+      var on = rows[i].dataset.size === state.sizeId;
+      rows[i].classList.toggle('selected', on);
+      rows[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    $('sizePhoto').setAttribute('data-size', state.sizeId || DEFAULT_SIZE);
+    $('btnSizeNext').disabled = !(state.drinkId && state.sizeId);
+  }
+  $('btnSizeNext').addEventListener('click', function(){
+    if(!state.drinkId || !state.sizeId) return;
+    state.orderNo = String(Math.floor(Math.random()*9000) + 1000);
+    state.orderTime = new Date();
+    showScreen('receipt');
+  });
+
+  /* ---------- 4. 영수증 ---------- */
+  function pad2(n){ return (n<10?'0':'') + n; }
+  function fmtOrderTime(d){
+    return d.getFullYear() + '.' + pad2(d.getMonth()+1) + '.' + pad2(d.getDate()) +
+      ' (' + DOW[d.getDay()] + ') ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+  function hash32(str){
+    var h = 2166136261;
+    for(var i=0;i<str.length;i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    return h >>> 0;
+  }
+  function buildBarcode(seed){
+    var svg = $('rcBarcode');
+    var h = hash32(seed) || 12345;
+    function rng(){ h ^= h << 13; h >>>= 0; h ^= h >>> 17; h ^= h << 5; h >>>= 0; return h / 4294967296; }
+    var x = 1, bars = '';
+    var widths = [1.4, 1.8, 2.4, 3, 3.6];
+    var gaps = [1.4, 1.8, 2.4, 3];
+    while(x < 197){
+      var w = widths[Math.floor(rng()*widths.length)];
+      bars += '<rect x="' + x.toFixed(1) + '" y="0" width="' + w + '" height="44" fill="#22201d"/>';
+      x += w + gaps[Math.floor(rng()*gaps.length)];
+    }
+    svg.innerHTML = bars;
+  }
+  function renderReceipt(){
+    var d = drinkById(state.drinkId), s = sizeById(state.sizeId);
+    if(!d || !s || !state.orderNo) return;
+    $('rcNo').textContent = 'No. ' + state.orderNo;
+    $('rcTime').textContent = fmtOrderTime(state.orderTime || new Date());
+    $('rcDrink').textContent = d.name;
+    $('rcSize').textContent = s.minutes ? (s.time + ' 집중') : '무제한 집중';
+    var nick = $('rcNick');
+    nick.value = state.nickname;
+    var now = state.orderTime || new Date();
+    $('rcBarcodeNum').textContent = state.orderNo + ' ' + pad2(now.getMonth()+1) + pad2(now.getDate()) + ' ' + (s.minutes ? s.minutes : '99') + '01';
+    buildBarcode(state.orderNo + d.id + s.id);
+  }
+  $('rcNick').addEventListener('input', function(){
+    var v = $('rcNick').value.trim();
+    if(v){
+      state.nickname = v.slice(0,12);
+      lsSet(KEY_NICK, state.nickname);
+    } else {
+      state.nickname = DEFAULT_NICK;
+    }
+    updateNickDisplays();
+  });
+  function updateNickDisplays(){
+    var ps = $('postitSign');
+    if(ps) ps.textContent = 'by. ' + state.nickname;
+  }
+  $('btnToPostit').addEventListener('click', function(){ showScreen('postit'); });
+
+  /* ---------- 5. 포스트잇 ---------- */
+  function renderPostit(){
+    var ta = $('goalInput');
+    ta.value = state.goal;
+    updateNickDisplays();
+  }
+  $('goalInput').addEventListener('input', function(){
+    state.goal = $('goalInput').value.slice(0,90);
+    lsSet(KEY_GOAL, state.goal);
+  });
+  $('btnEnterFocus').addEventListener('click', function(){
+    state.goal = $('goalInput').value.slice(0,90);
+    startSession();
+    showScreen('focus');
+    requestAnimationFrame(layoutScene);
+  });
+
+  /* ---------- 6. 집중 화면 ---------- */
+  var session = null;
+  var tickTimer = null;
+
+  /* 무대 좌표계: 배경 그림(900×1200)을 object-fit:cover(아래 맞춤)처럼 채우고,
+     그 이미지 영역(#scene)을 오버레이들의 기준으로 삼는다. */
+  function layoutScene(){
+    var st = $('stage'); if(!st) return;
+    var w = st.clientWidth, h = st.clientHeight;
+    if(!w || !h) return;
+    var s = Math.max(w / 900, h / 1200);
+    var sc = $('scene');
+    sc.style.width = (900 * s) + 'px';
+    sc.style.height = (1200 * s) + 'px';
+    sc.style.left = ((w - 900 * s) / 2) + 'px';
+    sc.style.top = (h - 1200 * s) + 'px';
+  }
+  window.addEventListener('resize', function(){ layoutScene(); });
+  if(window.ResizeObserver){ new ResizeObserver(function(){ layoutScene(); }).observe($('stage')); }
+
+  /* 배경 크로스페이드: 레이어 두 장 */
+  var bgLayers = [$('bgA'), $('bgB')];
+  var bgTop = 0, bgLoaded = null, bgClearTimer = null;
+
+  function paintBg(bg, animate){
+    if(bgLoaded === bg) return;
+    var next = bgLayers[1 - bgTop], prev = bgLayers[bgTop];
+    next.src = BG_FILE[bg];
+    next.style.zIndex = '3';
+    if(!animate || !bgLoaded){
+      next.style.transition = 'none'; next.style.opacity = '0'; void next.offsetWidth;
+      next.style.opacity = '1';
+      prev.style.transition = 'none'; prev.style.opacity = '0'; prev.style.zIndex = '2';
+    } else {
+      next.style.transition = 'none'; next.style.opacity = '0'; void next.offsetWidth;
+      next.style.transition = 'opacity .34s ease'; next.style.opacity = '1';
+      prev.style.zIndex = '2';
+      clearTimeout(bgClearTimer);
+      var prevRef = prev;
+      bgClearTimer = setTimeout(function(){
+        if(prevRef !== bgLayers[bgTop]){ prevRef.style.transition = 'none'; prevRef.style.opacity = '0'; }
+      }, 360);
+    }
+    bgTop = 1 - bgTop;
+    bgLoaded = bg;
+  }
+  function setBackground(bg, save, animate){
+    if(BG_LIST.indexOf(bg) < 0) bg = 'clean';
+    state.bg = bg;
+    $('stage').setAttribute('data-bg', bg);
+    paintBg(bg, animate !== false);
+    if(save){ lsSet(KEY_BG, bg); lsSet(KEY_BG_VER, '1'); }
+  }
+  function stepBg(dir){
+    var i = BG_LIST.indexOf(state.bg); if(i < 0) i = 0;
+    var n = (i + dir + BG_LIST.length) % BG_LIST.length;
+    setBackground(BG_LIST[n], true, true);
+  }
+  $('btnBgPrev').addEventListener('click', function(){ stepBg(-1); });
+  $('btnBgNext').addEventListener('click', function(){ stepBg(1); });
+
+  /* 좌우 스와이프로 장소 이동 (버튼 위에서 시작한 터치는 제외) */
+  (function(){
+    var stage = $('stage');
+    var sx = 0, sy = 0, tracking = false;
+    function down(x, y, target){
+      if(target && target.closest && target.closest('button')) return;
+      sx = x; sy = y; tracking = true;
+    }
+    function up(x, y){
+      if(!tracking) return; tracking = false;
+      var dx = x - sx, dy = y - sy;
+      if(Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2){ stepBg(dx < 0 ? 1 : -1); }
+    }
+    stage.addEventListener('touchstart', function(e){ var t = e.touches[0]; if(t) down(t.clientX, t.clientY, e.target); }, {passive:true});
+    stage.addEventListener('touchend', function(e){ var t = e.changedTouches[0]; if(t) up(t.clientX, t.clientY); }, {passive:true});
+    stage.addEventListener('touchcancel', function(){ tracking = false; }, {passive:true});
+    stage.addEventListener('pointerdown', function(e){ if(e.pointerType === 'touch') return; down(e.clientX, e.clientY, e.target); });
+    window.addEventListener('pointerup', function(e){ if(e.pointerType === 'touch') return; up(e.clientX, e.clientY); });
+  })();
+
+  /* 타이머: 절대 시각(Date.now) 기준.
+     · 스몰(30) / 미디움(45) / 라지(60) → 설정 시간(durationMs)에서 0까지 "카운트다운"
+     · 언리미티드(minutes 0) → 00:00부터 "카운트업"
+     경과 = elapsedBase(일시정지로 멈춰 둔 누적) + (지금 - segStart) */
+  function startSession(){
+    var d = drinkById(state.drinkId) || DRINKS[0];
+    var s = sizeById(state.sizeId) || SIZES[0];
+    var mins = Number(s.minutes);
+    var unlimited = !(mins > 0);
+    var durMs = unlimited ? 0 : mins * 60000;
+    if(!unlimited && !(durMs > 0)){ unlimited = false; durMs = 30 * 60000; }
+    session = {
+      drink: d, size: s,
+      unlimited: unlimited,
+      durationMs: durMs,
+      segStart: Date.now(),
+      elapsedBase: 0,
+      paused: false,
+      completed: false,
+      rewarded: false
+    };
+    // 무대 준비
+    $('drinkImg').src = d.img;
+    $('drinkImg').alt = d.name;
+    $('drinkWrap').dataset.drink = d.id;
+    $('drinkWrap').classList.toggle('hot', !!d.hot);
+    setBackground(state.bg, false, false);
+    var gt = $('goalText');
+    if(state.goal && state.goal.trim()){
+      gt.textContent = state.goal.trim();
+      gt.classList.remove('empty');
+    } else {
+      gt.textContent = '천천히, 한 가지에만 집중하기';
+      gt.classList.add('empty');
+    }
+    setPausedUI(false);
+    var stage = $('stage');
+    stage.classList.remove('is-paused');
+    $('miniTimer').classList.remove('paused');
+    $('miniTime').textContent = unlimited ? '00:00' : fmtClock(durMs / 1000);
+    // 완료 오버레이·모달 닫기
+    closeDone(); hideReorderModal();
+    // ASMR 믹서: '다음 >' 탭(사용자 제스처) 안에서 켜 둔 소리를 시작한다
+    Sound.enterFocus();
+    Sound.setVolume(state.volume);
+    applyVolumeUI();
+    layoutScene();
+    stopTick();
+    renderTimer();
+    tickTimer = setInterval(tick, 250);
+  }
+  function stopTick(){ if(tickTimer){ clearInterval(tickTimer); tickTimer = null; } }
+  function fmtClock(totalSec){
+    totalSec = Math.max(0, Math.round(totalSec));
+    var m = Math.floor(totalSec/60), s = totalSec%60;
+    return pad2(m) + ':' + pad2(s);
+  }
+  function sessionElapsed(){
+    if(!session) return 0;
+    if(session.paused || session.completed) return session.elapsedBase;
+    var e = session.elapsedBase + (Date.now() - session.segStart);
+    return e > 0 ? e : 0;
+  }
+  function tick(){
+    if(!session || session.completed || session.paused) return;
+    if(!session.unlimited && sessionElapsed() >= session.durationMs){
+      renderTimer();
+      completeSession();
+      return;
+    }
+    renderTimer();
+  }
+  function renderTimer(){
+    if(!session) return;
+    var text;
+    if(session.unlimited){
+      text = fmtClock(Math.floor(sessionElapsed() / 1000));
+    } else {
+      var rem = session.durationMs - sessionElapsed();
+      if(rem < 0) rem = 0;
+      text = fmtClock(Math.ceil(rem / 1000));
+    }
+    $('miniTime').textContent = text;
+  }
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) tick(); });
+  window.addEventListener('focus', function(){ tick(); });
+  window.__doodleTimer = function(){
+    if(!session) return null;
+    var el = sessionElapsed();
+    return {
+      unlimited: session.unlimited, paused: session.paused, completed: session.completed,
+      sizeId: session.size.id, durationSec: Math.round(session.durationMs/1000),
+      elapsedSec: Math.floor(el/1000),
+      remainingSec: session.unlimited ? null : Math.max(0, Math.ceil((session.durationMs - el)/1000)),
+      shown: $('miniTime').textContent
+    };
+  };
+
+  /* 일시정지(화장실) */
+  function setPausedUI(p){
+    var btn = $('btnPause');
+    btn.setAttribute('aria-pressed', p ? 'true' : 'false');
+    btn.setAttribute('aria-label', p ? '화장실: 다시 시작하기' : '화장실: 잠깐 멈추기');
+    $('stage').classList.toggle('is-paused', p);
+    $('miniTimer').classList.toggle('paused', p);
+    Sound.setPaused(p);
+  }
+  $('btnPause').addEventListener('click', function(){
+    if(!session || session.completed) return;
+    if(!session.paused){
+      session.elapsedBase = sessionElapsed();
+      session.paused = true;
+    } else {
+      session.segStart = Date.now();
+      session.paused = false;
+    }
+    setPausedUI(session.paused);
+    renderTimer();
+  });
+
+  /* 음료 새로 주문 (커스텀 확인 모달) */
+  var modal = $('reorderModal');
+  var lastFocus = null;
+  function showReorderModal(){
+    lastFocus = document.activeElement;
+    modal.hidden = false;
+    $('btnReorderCancel').focus();
+  }
+  function hideReorderModal(){
+    modal.hidden = true;
+    if(!lastFocus) return;
+    if(lastFocus.focus){ try{ lastFocus.focus(); }catch(e){} }
+    lastFocus = null;
+  }
+  $('btnReorder').addEventListener('click', showReorderModal);
+  $('btnReorderCancel').addEventListener('click', hideReorderModal);
+  modal.addEventListener('click', function(e){ if(e.target === modal) hideReorderModal(); });
+  $('btnReorderOk').addEventListener('click', function(){
+    hideReorderModal();
+    stopTick();
+    Sound.leaveFocus();
+    session = null;
+    state.drinkId = null; state.sizeId = DEFAULT_SIZE;
+    state.orderNo = null; state.orderTime = null;
+    closeDone();
+    showScreen('entry');
+  });
+
+  /* 완료 */
+  function completeSession(){
+    if(!session || session.completed) return;
+    session.elapsedBase = sessionElapsed();
+    session.completed = true;
+    session.paused = false;
+    stopTick();
+    $('miniTime').textContent = session.unlimited ? fmtClock(Math.floor(session.elapsedBase/1000)) : '00:00';
+    var drinkCount = 0;
+    if(!session.rewarded){
+      drinkCount = recordCup(session.drink.id);
+      session.rewarded = true;
+    } else {
+      drinkCount = state.cups[session.drink.id] || 0;
+    }
+    var total = loadCups();
+    $('doneGoal').textContent = (state.goal && state.goal.trim()) ? ('“' + state.goal.trim() + '”') : '오늘의 집중 한 잔';
+    $('doneNick').textContent = state.nickname;
+    $('doneDrink').textContent = session.drink.name;
+    $('doneTime').textContent = session.size.minutes ? (session.size.time + ' 집중') : '무제한 집중';
+    $('doneCups').textContent = total + '잔';
+    $('doneDrinkCupsLabel').textContent = session.drink.name + ' 누적';
+    $('doneDrinkCups').textContent = drinkCount + '잔';
+    var ov = $('doneOverlay');
+    ov.hidden = false;
+    ov.classList.remove('show');
+    void ov.offsetWidth;
+    ov.classList.add('show');
+    $('stage').classList.remove('is-paused');
+    $('miniTimer').classList.remove('paused');
+    $('btnPause').setAttribute('aria-pressed','false');
+    Sound.setPaused(false);
+  }
+  function closeDone(){
+    var ov = $('doneOverlay');
+    ov.hidden = true;
+    ov.classList.remove('show');
+  }
+  $('btnDoneClose').addEventListener('click', closeDone);
+  $('btnDoneAgain').addEventListener('click', function(){
+    closeDone();
+    stopTick();
+    Sound.leaveFocus();
+    session = null;
+    state.drinkId = null; state.sizeId = DEFAULT_SIZE;
+    state.orderNo = null; state.orderTime = null;
+    showScreen('menu');
+  });
+
+  /* ---------- ASMR 믹서 사운드 (실제 녹음 루프 5트랙) ----------
+     · 타자(asmr-typing) · 책(asmr-page) · 필기(asmr-pen) · 빗소리(asmr-rain) · 재즈(bgm-terrace)
+       모두 <audio loop> 로 재생하고, 다중 ON/OFF 조합은 localStorage(doodle:pref:sounds)에 저장한다.
+     · 조합은 배경(깔끔·카페·테라스·도서관)을 좌우로 옮겨도 그대로 유지된다.
+     · 볼륨: 0~100 슬라이더(기본 50%) → 각 트랙 volume = (volume/100) × MASTER_SCALE × 트랙별 trim.
+       MASTER_SCALE 0.8 로 100%에서도 여유를 두고, 재즈는 v6과 같은 체감(0.45)이 되도록 trim 0.5625.
+     · 사용자가 ASMR 버튼을 탭하는 그 제스처 안에서 play() 를 호출한다. 자동재생이 막히면(NotAllowedError)
+       다음 탭(gestureRetry)에서 다시 시도한다. */
+  var Sound = (function(){
+    var MASTER_SCALE = 0.8;
+    var TRACKS = {
+      typing:{el:'asmrTyping', trim:0.9},
+      page:  {el:'asmrPage',   trim:0.9},
+      pen:   {el:'asmrPen',    trim:0.9},
+      rain:  {el:'asmrRain',   trim:1.0},
+      jazz:  {el:'bgmTerrace', trim:0.5625}
+    };
+    var ids = SOUND_IDS.slice();
+    var els = {}, active = {}, blocked = {}, playCount = {}, errLog = [];
+    var volume = 50, muted = false, inFocus = false, paused = false;
+
+    function clamp(v){ return Math.max(0, Math.min(1, v)); }
+    function unit(){ return muted ? 0 : clamp(volume / 100); }
+    function targetVol(id){ return clamp(unit() * MASTER_SCALE * TRACKS[id].trim); }
+    function ensure(id){
+      if(els[id]) return els[id];
+      var tr = TRACKS[id]; if(!tr) return null;
+      var el = document.getElementById(tr.el);
+      if(!el) return null;
+      el.loop = true;
+      el.preload = 'auto';
+      el.addEventListener('error', function(){ errLog.push(id + ':media-error-' + (el.error ? el.error.code : '?')); });
+      els[id] = el;
+      return el;
+    }
+    function applyVolumes(){
+      ids.forEach(function(id){
+        if(!els[id]) return;
+        try{ els[id].volume = targetVol(id); }catch(e){}
+      });
+    }
+    function tryPlay(id){
+      var el = els[id]; if(!el) return;
+      try{
+        var p = el.play();
+        if(p && p.then){
+          p.then(function(){ blocked[id] = false; }).catch(function(err){
+            var name = err && err.name;
+            if(name === 'NotAllowedError'){ blocked[id] = true; }
+            else { errLog.push(id + ':play-' + (name || 'err')); }
+          });
+        }
+      }catch(e){ errLog.push(id + ':play-ex'); }
+    }
+    function setActive(id, on){
+      if(ids.indexOf(id) < 0) return;
+      var el = ensure(id); if(!el) return;
+      active[id] = !!on;
+      try{ el.volume = targetVol(id); }catch(e){}
+      if(on){
+        if(inFocus && !paused){ tryPlay(id); playCount[id] = (playCount[id] || 0) + 1; }
+      } else {
+        blocked[id] = false;
+        try{ el.pause(); }catch(e){}
+      }
+    }
+    function restore(list){
+      (list || []).forEach(function(id){
+        if(ids.indexOf(id) < 0) return;
+        var el = ensure(id); if(!el) return;
+        active[id] = true;
+        try{ el.volume = targetVol(id); }catch(e){}
+      });
+    }
+    function playAll(){
+      ids.forEach(function(id){
+        if(!active[id]) return;
+        var el = ensure(id); if(!el) return;
+        try{ el.volume = targetVol(id); }catch(e){}
+        tryPlay(id); playCount[id] = (playCount[id] || 0) + 1;
+      });
+    }
+    function pauseAll(){
+      ids.forEach(function(id){ if(els[id]){ try{ els[id].pause(); }catch(e){} } });
+    }
+    function enterFocus(){
+      inFocus = true; paused = false;
+      playAll();   // '다음 >' 탭(사용자 제스처) 안에서 호출된다
+    }
+    function leaveFocus(){
+      inFocus = false; paused = false;
+      pauseAll();
+    }
+    function setPaused(p){
+      p = !!p; if(paused === p) return;
+      paused = p;
+      if(paused) pauseAll();
+      else if(inFocus) playAll();   // 화장실 간판 탭(제스처) 안에서 호출된다
+    }
+    function setVolume(v){
+      volume = Math.max(0, Math.min(100, Math.round(Number(v) || 0)));
+      applyVolumes();
+    }
+    function setMuted(m){
+      muted = !!m;
+      applyVolumes();
+    }
+    function gestureRetry(){
+      if(!inFocus || paused) return;
+      ids.forEach(function(id){
+        if(!active[id]) return;
+        var el = ensure(id); if(!el) return;
+        if(el.paused) tryPlay(id);
+      });
+    }
+    function debug(){
+      var t = {};
+      ids.forEach(function(id){
+        var el = els[id] || document.getElementById(TRACKS[id].el);
+        t[id] = {
+          active: !!active[id], exists: !!el,
+          paused: el ? el.paused : null,
+          volume: el ? +Number(el.volume).toFixed(3) : null,
+          target: +targetVol(id).toFixed(3),
+          currentTime: el ? +Number(el.currentTime || 0).toFixed(2) : null,
+          duration: el && isFinite(el.duration) ? +el.duration.toFixed(2) : null,
+          readyState: el ? el.readyState : null,
+          loop: el ? !!el.loop : null,
+          error: el && el.error ? el.error.code : null,
+          playCount: playCount[id] || 0, blocked: !!blocked[id]
+        };
+      });
+      return {
+        volume: volume, muted: muted, masterScale: MASTER_SCALE, inFocus: inFocus, paused: paused,
+        active: ids.filter(function(id){ return !!active[id]; }),
+        tracks: t, errors: errLog.slice()
+      };
+    }
+    return { setActive: setActive, restore: restore, enterFocus: enterFocus, leaveFocus: leaveFocus,
+             setVolume: setVolume, setMuted: setMuted, setPaused: setPaused, gestureRetry: gestureRetry, debug: debug };
+  })();
+  window.__doodleSound = Sound.debug;
+
+  /* ---------- 하단 바: ASMR 다중 믹서 버튼 ---------- */
+  function renderMixerUI(){
+    var btns = document.querySelectorAll('.mix-btn');
+    for(var i=0;i<btns.length;i++){
+      var id = btns[i].dataset.sound;
+      var on = state.sounds.indexOf(id) >= 0;
+      btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+  function toggleSound(id){
+    var i = state.sounds.indexOf(id);
+    var on = i < 0;
+    if(on) state.sounds.push(id); else state.sounds.splice(i, 1);
+    lsSet(KEY_SOUNDS, JSON.stringify(state.sounds));   // 사용자 동작에서만 저장
+    renderMixerUI();
+    Sound.setActive(id, on);                            // 이 탭(제스처) 안에서 play()
+  }
+  (function(){
+    var btns = document.querySelectorAll('.mix-btn');
+    for(var i=0;i<btns.length;i++){
+      btns[i].addEventListener('click', function(){ toggleSound(this.dataset.sound); });
+    }
+  })();
+
+  /* ---------- 하단 바: 볼륨 조절 바 ---------- */
+  var volSaveTimer = null;
+  function applyVolumeUI(){
+    var v = state.volume;
+    var range = $('volRange');
+    range.value = v;
+    range.setAttribute('aria-valuetext', v + '%');
+    $('volPct').textContent = v + '%';
+    $('volFill').style.width = v + '%';
+    var muted = !!state.muted;
+    $('btnMute').setAttribute('aria-pressed', muted ? 'true' : 'false');
+    $('btnMute').setAttribute('aria-label', muted ? '음소거 해제' : '음소거');
+    $('volIcon').setAttribute('href', muted ? '#i-sound-off' : '#i-sound-on');
+    $('volRange').classList.toggle('is-muted', muted);
+  }
+  function setVolume(v, saveNow){
+    v = Math.max(0, Math.min(100, Math.round(Number(v) || 0)));
+    state.volume = v;
+    if(v > 0 && state.muted){ state.muted = false; Sound.setMuted(false); }
+    applyVolumeUI();
+    Sound.setVolume(v);
+    if(saveNow){
+      lsSet(KEY_VOL, v);
+      if(volSaveTimer){ clearTimeout(volSaveTimer); volSaveTimer = null; }
+    } else {
+      if(volSaveTimer) clearTimeout(volSaveTimer);
+      volSaveTimer = setTimeout(function(){ volSaveTimer = null; lsSet(KEY_VOL, state.volume); }, 180);
+    }
+  }
+  $('btnMute').addEventListener('click', function(){
+    Sound.gestureRetry();
+    state.muted = !state.muted;
+    Sound.setMuted(state.muted);
+    applyVolumeUI();
+  });
+  $('volRange').addEventListener('input', function(){ setVolume(+this.value, false); });
+  $('volRange').addEventListener('change', function(){ setVolume(+this.value, true); });
+  $('volRange').addEventListener('pointerdown', function(){ Sound.gestureRetry(); });
+  // 자동재생 정책으로 막혔을 때: 다음 탭(제스처)에서 다시 시도
+  ['pointerdown','touchstart','keydown'].forEach(function(ev){
+    document.addEventListener(ev, function(){ Sound.gestureRetry(); }, true);
+  });
+
+  /* ---------- 공통: 뒤로가기 버튼 ---------- */
+  (function(){
+    var btns = document.querySelectorAll('[data-back]');
+    for(var i=0;i<btns.length;i++){
+      btns[i].addEventListener('click', function(){ showScreen(this.dataset.back); });
+    }
+  })();
+
+  /* 키보드: Esc로 모달 닫기 */
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape'){
+      if(!modal.hidden) hideReorderModal();
+    }
+  });
+
+  /* ---------- 시작 ---------- */
+  buildMenu();
+  buildSizes();
+  loadCups();
+  updateNickDisplays();
+  updateMenuSelection();
+  Sound.restore(state.sounds);   // 저장해 둔 조합을 '켜짐' 상태로만 복원(재생은 집중 화면 입장 탭에서)
+  renderMixerUI();
+  applyVolumeUI();
+  setBackground(state.bg, false, false);
+  layoutScene();
+  // 배경 그림 미리 받아 두기
+  BG_LIST.forEach(function(k){ var im = new Image(); im.src = BG_FILE[k]; });
+})();
+</script>
+</body>
+</html>
