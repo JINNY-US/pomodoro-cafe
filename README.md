@@ -9,6 +9,7 @@
 ## 주요 기능
 
 - **외관 입장** — `cafe pomodoro` 카페 외관(`assets/cafe-exterior.webp`)을 눌러 입장
+- **입간판 링크** — 외관 오른쪽 `Jinny_us / est. 2026` A자 입간판(`assets/signboard-jinny.webp`, 누끼 레이어)을 누르면 [just-one-10minutes](https://jinny-us.github.io/just-one-10minutes/index.html) 게임 사이트가 새 탭으로 열림 (추후 포트폴리오로 교체 예정)
 - **음료 6종** — 아이스 아메리카노 · 카페라떼 · 말차라떼 · 딸기스무디 · 핫초코 · 허브티
 - **사이즈 4종 (집중 시간)** — 스몰 30분 · 미디움 45분 · 라지 60분 · 언리미티드(무제한)
   - 사이즈를 고르면 미리보기 음료가 즉시 커지거나 작아집니다
