@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>두들 카페 뽀모도로</title>
+<title>지니 뽀모도로</title>
 <style>
 /* ==========================================================================
-   두들 카페 뽀모도로 — 디자인 콘셉트 (v2)
+   지니 뽀모도로 (cafe pomodoro) — 디자인 콘셉트 (v2)
    이 화면이 될 수 있는 것 셋 (재료도 색도 겹치지 않게):
      1) 감열지 영수증과 크라프트 컵홀더 — 흰 종이, 회색 잉크, 바코드
      2) 오후 햇살 드는 파스텔 카페 창가 — 버터·민트 벽, 나무 테이블
@@ -25,6 +25,10 @@
      · v10: 오른쪽 'Jinny_us / est. 2026' A자 입간판을 누끼 레이어(signboard-jinny.webp, 232×302 RGBA)로
        분리해 외관 위 정확한 % 좌표에 <a> 링크로 얹는다 — 호버/탭 시 살짝 떠오르며 기울고,
        누르면 카페 메뉴로 들어가지 않고 https://jinny-us.github.io/just-one-10minutes/index.html 이 새 탭으로 열린다.
+     · v11: 타이틀 '지니 뽀모도로'로 변경 + PC(>=760px) 전 화면 풀스크린 반응형 —
+       집중 화면은 창 100vw×100vh 로 펼치고, 900×1200 원화를 세로에 맞춰(비율 유지) 가운데 두고
+       좌우는 같은 배경을 늘려 흐리게 깐 앰비언트(.wide-amb) + 가로 전체 나무 테이블(.wide-tbl)로 채운다.
+       모바일(<760px) 레이아웃은 v10 그대로.
      · v9: 다섯 번째 배경 '비 오는 창가'(bg-rainy.webp) 추가 — 큰 창밖으로 비 오는 골목,
        유리창 위로 빗줄기(.fxr .rs)와 흘러내리는 빗방울(.fxr .drop)이 내린다.
      · v5: 테라스는 손그림 거리(bg-terrace.webp)로 되돌리고, 두들 자동차·사람·강아지가
@@ -732,7 +736,12 @@ img{-webkit-user-drag:none; user-select:none;}
 }
 .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
 
-/* ---------- 넓은 화면: 중앙 카페 무대 ---------- */
+/* v11: 모바일에서는 사이즈 화면의 보드·버튼을 한 겹 감싼 .size-layout 이 투명 상자(display:contents)로 사라진다 —
+   데스크톱에서만 좌우 2컬럼 보드로 바뀐다. .wide-bg 도 데스크톱 전용(모바일 display:none). */
+.size-layout{display:contents;}
+.wide-bg{display:none;}
+
+/* ---------- 넓은 화면(v11): PC 전 화면 풀스크린 ---------- */
 @media (min-width:760px){
   body{
     background:
@@ -742,16 +751,184 @@ img{-webkit-user-drag:none; user-select:none;}
       var(--paper);
   }
   .screen.active{min-height:100dvh;}
-  .screen-focus{align-items:center; justify-content:center; padding:14px 16px; height:100dvh;}
-  .focus-col{width:min(100%, 470px); height:100%; max-height:100%;}
-  .stage{border:3px solid var(--ink); border-radius:22px; box-shadow:6px 6px 0 var(--ink); flex:1 1 0; min-height:0;}
-  .focus-bar{border:3px solid var(--ink); border-radius:16px; margin-top:10px; box-shadow:4px 4px 0 var(--ink); padding-bottom:8px;}
-  .receipt-wrap{padding-top:10px;}
-  .entry-wrap{max-width:920px; padding-left:24px; padding-right:24px;}
+
+  /* 1. 입구 — 외관 컷아웃이 화면 중심에 크게 */
+  .entry-wrap{max-width:min(84vw, 1120px); padding:calc(28px + env(safe-area-inset-top)) 24px calc(32px + env(safe-area-inset-bottom));}
   .exterior-frame{width:100%;}
+
+  /* 공통 상단바 */
+  .topbar{max-width:880px; padding:calc(22px + env(safe-area-inset-top)) 24px 10px; gap:14px;}
+  .topbar-h{font-size:31px;}
+  .round-btn{width:54px; height:54px; border-radius:16px; font-size:26px;}
+  .topbar .spacer{width:54px;}
+
+  /* 2. 메뉴 — 큼직한 메뉴판 보드 (음료 3×2) */
+  .screen-menu{padding:0 24px calc(20px + env(safe-area-inset-bottom));}
+  .board{max-width:880px; padding:24px 24px 26px; border-width:3.5px; border-radius:28px; box-shadow:7px 7px 0 var(--ink); margin-left:auto; margin-right:auto;}
+  .board-title{font-size:33px; margin-bottom:20px;}
+  .menu-grid{gap:18px;}
+  .drink-card{padding:18px 10px 14px; gap:9px; border-width:3px; border-radius:20px; box-shadow:3.5px 3.5px 0 var(--ink);}
+  .drink-card img{height:clamp(96px, 14vh, 160px);}
+  .drink-name{font-size:21px; min-height:0;}
+  .drink-check{width:30px; height:30px; right:-9px; top:-9px;}
+  .drink-check svg{width:18px; height:18px;}
+  .drink-card.selected{box-shadow:5px 5px 0 var(--ink);}
+  .screen-menu .board-cta{max-width:880px; margin:16px auto auto; padding:18px 0 calc(18px + env(safe-area-inset-bottom));}
+  .board-cta .btn{min-height:62px; font-size:23px; border-radius:18px;}
+
+  /* 3. 사이즈 — 좌: 큰 미리보기 / 우: 사이즈 4개 + 다음 버튼 */
+  .screen-size{padding:0 24px calc(20px + env(safe-area-inset-bottom));}
+  .screen-size .topbar{max-width:1060px;}
+  .size-layout{
+    display:grid; grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr); grid-template-rows:minmax(0,1fr) auto;
+    column-gap:24px; row-gap:16px; width:100%; max-width:1060px; margin:auto;
+    background:var(--cream); border:3.5px solid var(--ink); border-radius:28px;
+    box-shadow:7px 7px 0 var(--ink); padding:24px;
+  }
+  .size-board{display:contents;}
+  .size-layout .board-cta{display:contents;}
+  .size-photo{grid-column:1; grid-row:1 / span 2; height:auto; min-height:clamp(340px, 54vh, 540px); margin:0; border-width:3px; border-radius:20px;}
+  .size-photo img{max-height:72%; max-width:76%;}
+  .size-list{grid-column:2; grid-row:1; align-self:stretch; justify-content:center; gap:12px;}
+  .size-row{min-height:70px; padding:12px 20px; border-width:3px; border-radius:18px; box-shadow:3.5px 3.5px 0 var(--ink);}
+  .size-row.selected{box-shadow:5px 5px 0 var(--ink);}
+  .sz-check{width:33px; height:33px; border-radius:9px;}
+  .sz-check svg{width:23px; height:23px;}
+  .sz-name{font-size:26px;}
+  .sz-time{font-size:23px;}
+  #btnSizeNext{grid-column:2; grid-row:2; width:100%;}
+
+  /* 4. 영수증 — 화면 중앙에 큼직한 영수증 카드 */
+  .screen-receipt .topbar{max-width:600px;}
+  .receipt-wrap{max-width:600px; gap:30px; padding-top:6px; justify-content:center;}
+  .receipt{width:min(100%, 460px); padding:26px 28px 36px; font-size:15px; border-width:3.5px;}
+  .receipt-logo{font-size:24px;}
+  .receipt-sub{font-size:13.5px;}
+  .dash{margin:14px 0;}
+  .r-row{font-size:15px; padding:3px 0;}
+  .r-item-name{font-size:27px;}
+  .r-item-qty{font-size:18px;}
+  .r-nick{padding:8px 0 12px;}
+  .r-nick label{font-size:12.5px;}
+  .r-nick input{font-size:38px;}
+  .r-nick input::placeholder{font-size:30px;}
+  .r-note{font-size:22px;}
+  .barcode{height:56px;}
+  .r-barcode-num{font-size:13px;}
+  #btnToPostit{width:min(100%, 460px); align-self:center; min-height:62px; font-size:23px; border-radius:18px;}
+
+  /* 5. 포스트잇 — 화면 중앙에 큰 포스트잇 카드 */
+  .screen-postit .topbar{max-width:660px;}
+  .postit-wrap{max-width:660px; gap:30px; padding-top:6px;}
+  .postit-card{width:min(100%, 580px); padding:36px 32px 22px; border-width:3.5px; border-radius:10px;}
+  .postit-card::before{background:repeating-linear-gradient(0deg, transparent 0 55px, rgba(122,91,18,.14) 55px 56px);}
+  .postit-label{font-size:21px; margin-bottom:8px;}
+  .postit-card textarea{font-size:32px; line-height:55px; min-height:220px; padding:2px 4px 0;}
+  .postit-card textarea::placeholder{font-size:31px;}
+  .postit-sign{font-size:24px; margin-top:14px;}
+  .postit-wrap .btn{max-width:580px; min-height:62px; font-size:23px; border-radius:18px;}
+
+  /* 6. 집중 — 창 100vw×100vh 풀스크린 */
+  .screen-focus{padding:0; align-items:stretch; justify-content:flex-start;}
+  .focus-col{width:100%; max-width:none; height:100dvh; max-height:100dvh;}
+  .stage{border:none; border-radius:0; box-shadow:none; flex:1 1 auto; min-height:0;}
+  /* 좌우 확장 배경: 같은 배경을 가로로 늘려 크게 흐린 앰비언트 + 가로 전체 나무 테이블 */
+  .wide-bg{display:block; position:absolute; inset:0; z-index:1; overflow:hidden; background:#e9dfc9; pointer-events:none;}
+  .wide-amb{
+    position:absolute; inset:-80px; opacity:0;
+    background-position:center; background-size:100% 100%; background-repeat:no-repeat;
+    filter:blur(64px) saturate(1.06) brightness(1.05);
+  }
+  .wide-bg::after{
+    content:""; position:absolute; inset:0; z-index:3; pointer-events:none;
+    background:linear-gradient(90deg, rgba(247,239,221,.34) 0%, rgba(247,239,221,.12) 12%, rgba(247,239,221,0) 30%, rgba(247,239,221,0) 70%, rgba(247,239,221,.12) 88%, rgba(247,239,221,.34) 100%);
+  }
+  .wide-tbl{
+    position:absolute; left:0; right:0; bottom:0; z-index:4; height:var(--table-h, 30.4%);
+    background:url(assets/bg-clean.webp) center bottom / 100% calc(var(--table-h, 30.4%) * 3.2877) no-repeat;
+  }
+  /* 원화(900×1200)는 JS가 세로에 맞춰 가운데 놓는다 — 좌우 가장자리는 흐린 확장 배경으로 부드럽게 페이드 */
+  .bg-img{
+    -webkit-mask-image:linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+    mask-image:linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+  }
+  /* 테라스 자동차·보행자는 화면 끝에서 끝까지 지나간다 */
+  .street-layer{top:var(--scene-top, 0px); bottom:0; left:calc(-1 * var(--side-l, 0px)); right:calc(-1 * var(--side-r, 0px));}
+
+  /* 상단 매달린 간판·타이머·좌우 화살표 */
+  .focus-signs{left:clamp(14px, 2.2vw, 40px); right:clamp(14px, 2.2vw, 40px);}
+  .sign-cord{width:92px; height:36px; margin-bottom:-4px;}
+  .sign-board{width:98px; height:98px; border-width:4px; border-radius:22px 16px 23px 17px / 17px 23px 16px 22px; box-shadow:4px 4px 0 var(--ink);}
+  .sign-ic{width:58px; height:58px;}
+  .mini-timer{top:max(18px, env(safe-area-inset-top)); padding:9px 24px 10px; min-width:132px; border-width:3.5px; border-radius:18px; box-shadow:4px 4px 0 var(--ink);}
+  .mini-time{font-size:34px;}
+  .bg-arrow{width:58px; height:58px; border-width:4px;}
+  .bg-arrow svg{width:29px; height:29px;}
+  .bg-arrow.prev{left:clamp(14px, 2.2vw, 40px);}
+  .bg-arrow.next{right:clamp(14px, 2.2vw, 40px);}
+
+  /* 테이블 위 왼쪽 포스트잇(무대 기준) · 오른쪽 음료(원화 기준, --side-r 만큼 바깥으로) */
+  .goal-note{
+    left:clamp(20px, 2.8vw, 52px);
+    bottom:10.5%; width:clamp(200px, 17vw, 290px); max-width:none;
+    padding:22px 13px 12px; border-width:3px; border-radius:8px; box-shadow:4.5px 4.5px 0 var(--ink);
+  }
+  .goal-note .tape{width:62px; height:18px; top:-10px; border-width:2px;}
+  .goal-note .tape-a{left:-12px;}
+  .goal-note .tape-b{right:-12px;}
+  .gn-label{font-size:14.5px; margin-bottom:3px;}
+  .gn-text{font-size:clamp(17px, 1.45vw, 22px); line-height:1.3; -webkit-line-clamp:3;}
+  .goal-bubble{font-size:clamp(15px, 1.3vw, 19px); padding:6px 13px 7px;}
+
+  .drink-wrap{
+    right:calc(clamp(20px, 2.8vw, 52px) - var(--side-r, 0px));
+    bottom:12.5%; height:33%; width:clamp(220px, 22vw, 380px);
+  }
+  .drink-wrap img.drink{max-width:none;}
+
+  /* 하단 컨트롤 바: 한 줄 도크 (max-width 중앙 정렬) */
+  .focus-bar{
+    flex-direction:row; align-items:center; justify-content:center; gap:clamp(14px, 1.5vw, 26px);
+    margin:0; border:0; border-top:3.5px solid var(--ink); border-radius:0; box-shadow:none;
+    padding:10px clamp(14px, 2.4vw, 40px) calc(10px + env(safe-area-inset-bottom));
+  }
+  .mixer{flex:0 1 520px; gap:8px;}
+  .mix-btn{min-height:54px; font-size:12.5px; border-radius:15px;}
+  .mix-ic{width:23px; height:23px;}
+  .vol-row{flex:0 1 340px; gap:12px;}
+  .vol-btn{width:52px; height:52px;}
+  .vol-btn svg{width:27px; height:27px;}
+  .vol-track{height:50px;}
+  .vol-range{height:50px;}
+  .vol-pct{min-width:56px; font-size:18px;}
 }
-@media (min-width:760px) and (max-height:640px){
-  .focus-col{width:min(100%, 360px);}
+
+/* 큰 데스크톱(1024px+): 한 단계 더 시원하게 */
+@media (min-width:1024px){
+  .entry-wrap{max-width:min(82vw, 1180px);}
+  .topbar-h{font-size:clamp(31px, 2.2vw, 38px);}
+  .screen-menu .topbar{max-width:920px;}
+  .board{max-width:920px; padding:28px 28px 30px;}
+  .board-title{font-size:36px; margin-bottom:22px;}
+  .drink-card img{height:clamp(120px, 15vh, 172px);}
+  .drink-name{font-size:23px;}
+  .screen-menu .board-cta{max-width:920px;}
+  .board-cta .btn{min-height:66px; font-size:26px;}
+  .screen-size .topbar{max-width:1100px;}
+  .size-layout{max-width:1100px; padding:28px; column-gap:28px;}
+  .size-photo{min-height:clamp(380px, 56vh, 580px);}
+  .size-row{min-height:76px;}
+  .sz-name{font-size:28px;}
+  .sz-time{font-size:25px;}
+  .screen-receipt .topbar{max-width:600px;}
+  .receipt{width:min(100%, 480px); padding:30px 32px 40px;}
+  #btnToPostit{width:min(100%, 480px);}
+  #btnToPostit, .postit-wrap .btn{min-height:66px; font-size:26px;}
+  .postit-card{width:min(100%, 590px);}
+  .postit-wrap .btn{max-width:590px;}
+  .mixer{flex-basis:560px;}
+  .vol-row{flex-basis:360px;}
+  .mix-btn{min-height:58px; font-size:13.5px;}
 }
 @media (prefers-reduced-motion:reduce){
   .street-layer *, .steam path, .fx-svg *, .bg-arrow{animation:none !important;}
@@ -902,12 +1079,14 @@ img{-webkit-user-drag:none; user-select:none;}
       <h2 class="topbar-h">사이즈 고르기</h2>
       <span class="spacer" aria-hidden="true"></span>
     </header>
-    <div class="board size-board">
-      <div class="size-photo" id="sizePhoto"><img id="sizeDrinkImg" src="assets/drink-americano.webp" alt="선택한 음료"></div>
-      <div class="size-list" id="sizeList"></div>
-    </div>
-    <div class="board-cta">
-      <button class="btn btn-wide" id="btnSizeNext" type="button" disabled>다음 -&gt;</button>
+    <div class="size-layout">
+      <div class="board size-board">
+        <div class="size-photo" id="sizePhoto"><img id="sizeDrinkImg" src="assets/drink-americano.webp" alt="선택한 음료"></div>
+        <div class="size-list" id="sizeList"></div>
+      </div>
+      <div class="board-cta">
+        <button class="btn btn-wide" id="btnSizeNext" type="button" disabled>다음 -&gt;</button>
+      </div>
     </div>
   </section>
 
@@ -969,6 +1148,12 @@ img{-webkit-user-drag:none; user-select:none;}
   <section class="screen screen-focus" id="screen-focus" aria-label="집중 화면">
     <div class="focus-col">
       <div class="stage" id="stage" data-bg="clean">
+        <!-- v11(데스크톱 전용): 좌우 확장 배경 — 같은 배경을 가로로 늘려 크게 흐린 앰비언트 2장(크로스페이드) + 가로 전체 나무 테이블 -->
+        <div class="wide-bg" aria-hidden="true">
+          <div class="wide-amb" id="ambA"></div>
+          <div class="wide-amb" id="ambB"></div>
+          <div class="wide-tbl" id="wideTbl"></div>
+        </div>
         <div class="scene" id="scene">
           <img class="bg-img" id="bgA" alt="" draggable="false">
           <img class="bg-img" id="bgB" alt="" draggable="false">
@@ -1712,42 +1897,78 @@ img{-webkit-user-drag:none; user-select:none;}
   var tickTimer = null;
 
   /* 무대 좌표계: 배경 그림(900×1200)을 object-fit:cover(아래 맞춤)처럼 채우고,
-     그 이미지 영역(#scene)을 오버레이들의 기준으로 삼는다. */
+     그 이미지 영역(#scene)을 오버레이들의 기준으로 삼는다.
+     v11: 데스크톱(>=760px)에서는 풀스크린 무대에 원화를 "세로에 맞춰(contain)" 가운데 놓고,
+     원화 바깥 좌우 여백(--side-l/r)·위쪽 여백(--scene-top)·나무 테이블 높이(--table-h)를 CSS 변수로 준다. */
+  var DESKTOP_MQ = window.matchMedia ? window.matchMedia('(min-width: 760px)') : { matches: false };
   function layoutScene(){
     var st = $('stage'); if(!st) return;
     var w = st.clientWidth, h = st.clientHeight;
     if(!w || !h) return;
-    var s = Math.max(w / 900, h / 1200);
     var sc = $('scene');
-    sc.style.width = (900 * s) + 'px';
-    sc.style.height = (1200 * s) + 'px';
-    sc.style.left = ((w - 900 * s) / 2) + 'px';
-    sc.style.top = (h - 1200 * s) + 'px';
+    if(DESKTOP_MQ.matches){
+      var sd = Math.min(h / 1200, w / 900);
+      var dw = 900 * sd, dh = 1200 * sd;
+      var dl = (w - dw) / 2, dt = h - dh;
+      sc.style.width = dw + 'px';
+      sc.style.height = dh + 'px';
+      sc.style.left = dl + 'px';
+      sc.style.top = dt + 'px';
+      st.style.setProperty('--side-l', dl + 'px');
+      st.style.setProperty('--side-r', (w - dw - dl) + 'px');
+      st.style.setProperty('--scene-top', dt + 'px');
+      st.style.setProperty('--table-h', (dh * (1200 - 835) / 1200) + 'px');
+      st.setAttribute('data-layout', 'wide');
+    } else {
+      var s = Math.max(w / 900, h / 1200);
+      sc.style.width = (900 * s) + 'px';
+      sc.style.height = (1200 * s) + 'px';
+      sc.style.left = ((w - 900 * s) / 2) + 'px';
+      sc.style.top = (h - 1200 * s) + 'px';
+      st.style.removeProperty('--side-l');
+      st.style.removeProperty('--side-r');
+      st.style.removeProperty('--scene-top');
+      st.style.removeProperty('--table-h');
+      st.removeAttribute('data-layout');
+    }
   }
   window.addEventListener('resize', function(){ layoutScene(); });
+  if(DESKTOP_MQ.addEventListener){ DESKTOP_MQ.addEventListener('change', function(){ layoutScene(); }); }
   if(window.ResizeObserver){ new ResizeObserver(function(){ layoutScene(); }).observe($('stage')); }
 
-  /* 배경 크로스페이드: 레이어 두 장 */
+  /* 배경 크로스페이드: 레이어 두 장 (원화 레이어 + 데스크톱 좌우 확장 앰비언트 레이어를 같은 순서로 교차) */
   var bgLayers = [$('bgA'), $('bgB')];
+  var ambLayers = [$('ambA'), $('ambB')];
   var bgTop = 0, bgLoaded = null, bgClearTimer = null;
 
   function paintBg(bg, animate){
     if(bgLoaded === bg) return;
-    var next = bgLayers[1 - bgTop], prev = bgLayers[bgTop];
+    var ni = 1 - bgTop, pi = bgTop;
+    var next = bgLayers[ni], prev = bgLayers[pi];
+    var nextAmb = ambLayers[ni], prevAmb = ambLayers[pi];
     next.src = BG_FILE[bg];
+    nextAmb.style.backgroundImage = 'url("' + BG_FILE[bg] + '")';
     next.style.zIndex = '3';
+    nextAmb.style.zIndex = '2';
     if(!animate || !bgLoaded){
       next.style.transition = 'none'; next.style.opacity = '0'; void next.offsetWidth;
       next.style.opacity = '1';
+      nextAmb.style.transition = 'none'; nextAmb.style.opacity = '0'; void nextAmb.offsetWidth;
+      nextAmb.style.opacity = '1';
       prev.style.transition = 'none'; prev.style.opacity = '0'; prev.style.zIndex = '2';
+      prevAmb.style.transition = 'none'; prevAmb.style.opacity = '0'; prevAmb.style.zIndex = '1';
     } else {
       next.style.transition = 'none'; next.style.opacity = '0'; void next.offsetWidth;
       next.style.transition = 'opacity .34s ease'; next.style.opacity = '1';
+      nextAmb.style.transition = 'none'; nextAmb.style.opacity = '0'; void nextAmb.offsetWidth;
+      nextAmb.style.transition = 'opacity .34s ease'; nextAmb.style.opacity = '1';
       prev.style.zIndex = '2';
+      prevAmb.style.zIndex = '1';
       clearTimeout(bgClearTimer);
-      var prevRef = prev;
+      var prevRef = prev, prevAmbRef = prevAmb;
       bgClearTimer = setTimeout(function(){
         if(prevRef !== bgLayers[bgTop]){ prevRef.style.transition = 'none'; prevRef.style.opacity = '0'; }
+        if(prevAmbRef !== ambLayers[bgTop]){ prevAmbRef.style.transition = 'none'; prevAmbRef.style.opacity = '0'; }
       }, 360);
     }
     bgTop = 1 - bgTop;
