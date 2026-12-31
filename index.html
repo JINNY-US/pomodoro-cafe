@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>지니 뽀모도로</title>
+<!-- v12: GitHub Pages에서 참고본 글꼴(Gaegu · Gowun Dodum · Noto Sans KR)을 불러온다. 미니앱 WebView처럼 오프라인이면 링크가 실패하고 시스템 글꼴로 자연스럽게 폴백된다. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 /* ==========================================================================
    지니 뽀모도로 (cafe pomodoro) — 디자인 콘셉트 (v2)
@@ -26,9 +30,15 @@
        분리해 외관 위 정확한 % 좌표에 <a> 링크로 얹는다 — 호버/탭 시 살짝 떠오르며 기울고,
        누르면 카페 메뉴로 들어가지 않고 https://jinny-us.github.io/just-one-10minutes/index.html 이 새 탭으로 열린다.
      · v11: 타이틀 '지니 뽀모도로'로 변경 + PC(>=760px) 전 화면 풀스크린 반응형 —
-       집중 화면은 창 100vw×100vh 로 펼치고, 900×1200 원화를 세로에 맞춰(비율 유지) 가운데 두고
-       좌우는 같은 배경을 늘려 흐리게 깐 앰비언트(.wide-amb) + 가로 전체 나무 테이블(.wide-tbl)로 채운다.
        모바일(<760px) 레이아웃은 v10 그대로.
+     · v12: PC 좌우 블러 앰비언트(.wide-amb, blur64px)·좌우 페이드 마스크를 완전히 걷어내고,
+       다섯 배경 모두 진짜 16:9 와이드 원화(bg-*-wide.webp, 1600×900)를 새로 제작해
+       무대를 cover(아래 맞춤)로 꽉 채운다. 오버레이(카페 음료 4종·파노라마 창 빗줄기·
+       테라스 도로/인도·공통 나무 테이블 .wide-tbl)는 와이드 원화 실측 좌표를 따른다.
+     · v12: 참고본(cafe pomodoro 메뉴→영수증) 스타일 적용 — Gaegu 제목+분홍 물결 밑줄,
+       큰 메뉴판(3×2·점선 칸)과 분홍 동그라미·'이거!' 배지, 사이즈 선택 시 커지는 음료 사진과
+       분홍 행, 주문 시각 기반 주문번호 #HHMM, cafe pomodoro/ORDER/닉네임/합계 영수증.
+       (닉네임 기본 힌트 '손님', 목표 힌트 '멋지게 살기', 타이틀 '지니 뽀모도로'는 그대로)
      · v9: 다섯 번째 배경 '비 오는 창가'(bg-rainy.webp) 추가 — 큰 창밖으로 비 오는 골목,
        유리창 위로 빗줄기(.fxr .rs)와 흘러내리는 빗방울(.fxr .drop)이 내린다.
      · v5: 테라스는 손그림 거리(bg-terrace.webp)로 되돌리고, 두들 자동차·사람·강아지가
@@ -57,6 +67,17 @@
   --f-hand:'Gaegu','Jua','Pretendard',sans-serif;
   --f-mono:'JetBrains Mono','Pretendard',monospace;
   --f-body:'Pretendard',-apple-system,BlinkMacSystemFont,'Noto Sans KR',sans-serif;
+  /* v12: 참고본(cafe pomodoro 메뉴→영수증) 스타일 값 */
+  --pink:#f7a8b8;
+  --pink-deep:#ef7d9b;
+  --ink-soft:#5d5648;
+  --board:#fffdf4;
+  --mint-ring:#dff0e2;
+  --f-ref-hand:'Gaegu','Jua','Pretendard',cursive;
+  --f-ref-body:'Gowun Dodum','Pretendard','Noto Sans KR',system-ui,sans-serif;
+  --wobble:255px 18px 225px 18px/18px 225px 18px 255px;
+  --wobble2:18px 225px 18px 255px/225px 18px 255px 18px;
+  --wobble-sm:125px 10px 115px 10px/10px 115px 10px 125px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
 html,body{margin:0;padding:0;}
@@ -164,134 +185,159 @@ img{-webkit-user-drag:none; user-select:none;}
 .topbar-h{font-family:var(--f-title); font-size:22px; margin:0; flex:1; text-align:center; line-height:1.15;}
 .topbar .spacer{width:46px; flex:none;}
 
-/* ---------- 2·3. 큰 메뉴판 네모 ---------- */
-.board{
-  width:calc(100% - 24px); max-width:496px; margin:4px auto 0;
-  background:var(--cream); border:3px solid var(--ink); border-radius:22px;
-  box-shadow:5px 5px 0 var(--ink); padding:14px 12px 14px; flex:none;
+/* ---------- v12: 메뉴 → 사이즈 → 영수증 (참고본 cafe pomodoro 스타일) ---------- */
+.screen-menu, .screen-size, .screen-receipt{
+  font-family:var(--f-ref-body);
+  background:#fff;
 }
-.board-title{
-  font-family:var(--f-title); font-weight:400; font-size:clamp(21px, 6vw, 26px);
-  line-height:1.2; text-align:center; margin:0 0 12px;
+.screen-head{text-align:center; padding:6px 20px 2px; position:relative;}
+.screen-head h2{
+  font-family:var(--f-ref-hand); font-size:clamp(27px, 6.6vw, 34px); margin:0; line-height:1.15; font-weight:700;
+  display:inline-block; transform:rotate(-.8deg); position:relative; padding:0 6px; color:var(--ink);
 }
-.board-cta{
-  width:100%; max-width:496px; margin:14px auto auto; padding:0 12px calc(14px + env(safe-area-inset-bottom));
+.screen-head h2 svg.squiggle{position:absolute; left:0; right:0; bottom:-9px; width:100%; height:11px; overflow:visible;}
+.screen-body{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:16px 14px 6px; width:100%;}
+.screen-foot{
+  display:flex; gap:12px; justify-content:center; align-items:center; flex-wrap:wrap;
+  padding:12px 20px calc(22px + env(safe-area-inset-bottom));
 }
-.screen-menu .board, .screen-size .board{margin-top:auto;}
-.screen-menu, .screen-size{background:
-  radial-gradient(100% 40% at 100% 0%, rgba(207,233,216,.7), transparent 60%),
-  radial-gradient(90% 36% at 0% 100%, rgba(255,211,207,.55), transparent 60%),
-  var(--paper);}
+/* 참고본 버튼 (분홍 primary / 밑줄 ghost) */
+.pbtn{
+  border:3.5px solid var(--ink); border-radius:var(--wobble-sm); background:#fff;
+  padding:9px 24px 11px; min-height:52px; font-family:inherit; font-size:17px; font-weight:700;
+  color:var(--ink); cursor:pointer; transform:rotate(-.5deg); touch-action:manipulation;
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  transition:transform .1s, background .1s, color .1s;
+}
+.pbtn:hover{transform:rotate(.6deg) translateY(-2px);}
+.pbtn:active{transform:rotate(0) translateY(1px);}
+.pbtn.primary{
+  background:var(--pink); font-family:var(--f-ref-hand); font-size:24px; font-weight:700;
+  padding:7px 30px 10px; min-width:220px; transform:rotate(.7deg);
+}
+.pbtn.primary:hover{background:var(--pink-deep); color:#fff;}
+.pbtn.ghost{
+  border:none; background:none; color:var(--ink-soft); font-size:15px; min-height:46px; padding:8px 10px;
+  text-decoration:underline wavy var(--pink) 2px; text-underline-offset:5px;
+}
+.pbtn[disabled]{opacity:.4; cursor:default; pointer-events:none;}
 
-/* 2. 메뉴 */
-.menu-grid{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:9px;}
+/* 2. 메뉴: 큰 메뉴판 하나 + 분홍 동그라미·'이거!' 배지 */
+.menu-board{
+  width:min(860px, 100%); background:var(--board);
+  border:4px solid var(--ink); border-radius:var(--wobble);
+  padding:18px 12px 18px; transform:rotate(-.4deg); position:relative;
+  box-shadow:0 0 0 5px var(--mint-ring), 0 0 0 8px var(--ink);
+}
+.menu-board .menu-board-title{
+  display:flex; align-items:center; gap:12px; justify-content:center; margin:0 0 6px;
+  font-family:Georgia, 'Times New Roman', serif; font-size:21px; font-weight:400; letter-spacing:.42em; text-indent:.42em;
+}
+.menu-board .menu-board-title::before, .menu-board .menu-board-title::after{
+  content:""; height:3px; flex:0 1 150px; border-radius:3px;
+  background:repeating-linear-gradient(90deg, var(--ink) 0 9px, transparent 9px 16px); opacity:.55;
+}
+.drink-grid{display:grid; grid-template-columns:repeat(2, minmax(0,1fr));}
 .drink-card{
-  position:relative; border:2.5px solid var(--ink); border-radius:15px; background:var(--tint);
-  box-shadow:2.5px 2.5px 0 var(--ink); padding:10px 4px 8px;
-  display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:5px; text-align:center;
-  cursor:pointer; touch-action:manipulation; width:100%; min-height:44px;
-  transition:transform .08s ease, box-shadow .08s ease, background .15s ease;
+  position:relative; background:none; border:none; border-radius:0; box-shadow:none;
+  padding:14px 4px 10px; min-height:172px; width:100%;
+  display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:4px; text-align:center;
+  cursor:pointer; touch-action:manipulation; transition:transform .12s;
 }
-.drink-card:active{transform:translate(2px,2px); box-shadow:1px 1px 0 var(--ink);}
+.drink-card:nth-child(odd){border-right:3px dashed rgba(22,19,15,.22);}
+.drink-card:nth-child(-n+4){border-bottom:3px dashed rgba(22,19,15,.22);}
+.drink-card:hover{transform:translateY(-4px);}
 .drink-card img{
-  display:block; height:clamp(64px, 19vw, 88px); width:auto; max-width:100%; object-fit:contain;
-  filter:drop-shadow(0 2px 0 rgba(34,32,29,.15)); pointer-events:none;
+  display:block; height:106px; width:auto; max-width:100%; object-fit:contain; position:relative; z-index:1;
+  pointer-events:none;
 }
-.drink-name{
-  font-family:var(--f-title); font-size:clamp(13px, 3.5vw, 16px); line-height:1.15; color:var(--ink);
-  word-break:keep-all; min-height:2.3em; display:flex; align-items:center; justify-content:center;
+.drink-card .dn{
+  font-family:var(--f-ref-hand); font-size:21px; font-weight:700; line-height:1.1; position:relative; z-index:1;
+  padding:0 4px; color:var(--ink);
 }
-.drink-check{
-  display:none; position:absolute; right:-7px; top:-7px; width:24px; height:24px; border-radius:50%;
-  background:var(--accent); border:2.5px solid var(--ink); color:#fffaf0;
-  align-items:center; justify-content:center; box-shadow:1.5px 1.5px 0 var(--ink); z-index:2;
+.drink-card[aria-pressed="true"]{transform:translateY(-4px);}
+.drink-card[aria-pressed="true"]::before{
+  content:""; position:absolute; top:8px; left:50%; transform:translateX(-50%) rotate(-4deg);
+  width:122px; height:122px; border:4px solid var(--pink-deep); border-radius:52% 48% 55% 45%/48% 55% 45% 52%;
+  background:rgba(247,168,184,.20);
 }
-.drink-check svg{width:14px; height:14px; display:block;}
-.drink-card.selected{background:var(--butter); outline:3px solid var(--accent); outline-offset:1px; transform:translate(-1px,-1px); box-shadow:4px 4px 0 var(--ink);}
-.drink-card.selected .drink-check{display:flex; animation:checkPop .22s cubic-bezier(.3,1.6,.5,1) both;}
-@keyframes checkPop{from{transform:scale(.4); opacity:0;} to{transform:scale(1); opacity:1;}}
+.drink-card[aria-pressed="true"] .dn{box-shadow:inset 0 -8px 0 rgba(247,168,184,.65);}
+.drink-card[aria-pressed="true"]::after{
+  content:"이거!"; position:absolute; top:0; right:6px; z-index:2;
+  font-family:var(--f-ref-hand); font-weight:700; font-size:16px;
+  background:#fff3b0; border:3px solid var(--ink); border-radius:var(--wobble-sm);
+  padding:1px 10px 3px; transform:rotate(7deg);
+}
 
-/* 3. 사이즈 */
-.size-photo{
-  height:clamp(176px, 47vw, 248px); border-radius:16px; border:2.5px solid var(--ink);
-  background:var(--tint, #fff); display:flex; align-items:center; justify-content:center;
-  margin:0 2px 14px; overflow:hidden; box-shadow:2.5px 2.5px 0 rgba(34,32,29,.16) inset;
+/* 3. 사이즈: 위에 큰 음료 사진(선택하면 커짐) + 아래 사이즈 목록(선택 시 분홍) */
+.size-stage{
+  width:100%; flex:1 1 auto; min-height:clamp(170px, 34vh, 332px);
+  display:flex; align-items:flex-end; justify-content:center;
 }
-.size-photo img{display:block; max-height:74%; max-width:78%; width:auto; height:auto; object-fit:contain; filter:drop-shadow(0 3px 0 rgba(34,32,29,.16)); transform-origin:bottom center; transform:scale(.78); transition:transform .22s cubic-bezier(.34,1.56,.64,1); will-change:transform;}
-/* v8: 사이즈 선택에 따라 미리보기 음료가 즉시 커지거나 작아진다 (스몰 기본) */
-.size-photo[data-size="30"] img{transform:scale(.78);}
-.size-photo[data-size="45"] img{transform:scale(.95);}
-.size-photo[data-size="60"] img{transform:scale(1.12);}
-.size-photo[data-size="inf"] img{transform:scale(1.16);}
-.size-list{display:flex; flex-direction:column; gap:9px;}
+.size-stage img{
+  display:block; width:auto; height:178px; max-height:100%; max-width:88vw; object-fit:contain;
+  filter:drop-shadow(0 3px 0 rgba(34,32,29,.14));
+  transition:height .38s ease;
+}
+.size-list{display:flex; flex-direction:column; gap:9px; width:min(520px, 100%); margin-top:16px;}
 .size-row{
-  position:relative; display:flex; align-items:center; gap:10px; width:100%; min-height:58px;
-  border:2.5px solid var(--ink); border-radius:15px; background:#fff;
-  box-shadow:2.5px 2.5px 0 var(--ink); padding:10px 16px; cursor:pointer; touch-action:manipulation; text-align:left;
-  transition:transform .08s ease, box-shadow .08s ease, background .15s ease;
+  position:relative; display:flex; justify-content:space-between; align-items:center; gap:14px; width:100%;
+  border:3.5px solid var(--ink); border-radius:var(--wobble-sm); background:#fff;
+  padding:10px 20px; min-height:54px; text-align:left; cursor:pointer; touch-action:manipulation;
+  transition:transform .12s, background .12s;
 }
-.size-row:active{transform:translate(2px,2px); box-shadow:1px 1px 0 var(--ink);}
-.sz-check{
-  display:none; flex:none; width:27px; height:27px; border-radius:7px; border:3px solid var(--ink);
-  background:#fff; align-items:center; justify-content:center; color:var(--ink);
-}
-.sz-check svg{width:19px; height:19px; display:block;}
-.sz-name{font-family:var(--f-title); font-size:clamp(19px, 5.4vw, 22px); color:var(--ink); line-height:1; flex:1; min-width:0;}
-.sz-time{font-family:var(--f-title); font-size:clamp(17px, 4.8vw, 20px); color:#5c5140; line-height:1; white-space:nowrap;}
-.size-row.selected{background:var(--butter); box-shadow:4px 4px 0 var(--ink);}
-.size-row.selected .sz-check{display:flex; animation:checkPop .22s cubic-bezier(.3,1.6,.5,1) both;}
-.size-row.selected .sz-time{color:var(--ink);}
+.size-row:nth-child(odd){transform:rotate(-.5deg);}
+.size-row:nth-child(even){transform:rotate(.5deg);}
+.size-row:hover{transform:rotate(0) translateY(-2px);}
+.size-row .sz-name{font-family:var(--f-ref-hand); font-size:25px; font-weight:700; line-height:1; text-transform:lowercase;}
+.size-row .sz-time{font-size:15.5px; color:var(--ink-soft); white-space:nowrap;}
+.size-row .sz-time b{color:var(--ink); font-weight:700;}
+.size-row[aria-pressed="true"]{background:var(--pink); transform:rotate(0);}
+.size-row[aria-pressed="true"] .sz-time{color:var(--ink);}
 
-/* ---------- 4. 영수증 ---------- */
-.screen-receipt{
-  background:
-    repeating-linear-gradient(0deg, rgba(255,230,163,.28) 0 3px, transparent 3px 28px),
-    radial-gradient(90% 36% at 100% 0%, rgba(255,211,207,.65), transparent 60%),
-    var(--paper);
-  padding-bottom: calc(26px + env(safe-area-inset-bottom));
-}
+/* 4. 영수증: 참고본 영수증 카드 */
+.screen-receipt{padding-bottom:0;}
 .receipt-wrap{
-  flex:1; display:flex; flex-direction:column; align-items:center; gap:26px;
-  padding: 6px 18px 20px; width:100%; max-width:480px; margin:0 auto;
+  flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:2px 18px 6px; width:100%; max-width:520px; margin:0 auto;
 }
 .receipt{
-  position:relative; width:min(100%, 340px); background:#fffdf6; color:#2a2620;
-  border:3px solid var(--ink); border-bottom:none; border-radius:8px 8px 0 0;
-  padding:20px 20px 30px; font-family:var(--f-mono); font-size:14px;
-  box-shadow:6px 6px 0 rgba(34,32,29,.18);
-  transform:rotate(-.6deg);
+  width:min(400px, 94vw); background:var(--board); color:var(--ink); position:relative;
+  padding:24px 22px 26px; transform:rotate(-1.4deg);
+  border:3.5px solid var(--ink); border-radius:var(--wobble2);
+  font-family:inherit; font-size:16px;
 }
-.receipt::before,.receipt::after{content:""; position:absolute; bottom:-13px; height:13px; pointer-events:none;}
-.receipt::before{
-  left:-3px; right:-3px;
-  background:conic-gradient(from -45deg at 50% 100%, var(--ink) 90deg, transparent 0) 0 0 / 17px 13px repeat-x;
+.receipt h3{
+  font-family:Georgia, 'Times New Roman', serif; font-size:29px; font-weight:600; margin:0; text-align:center; letter-spacing:.01em;
 }
-.receipt::after{
-  left:0; right:0; bottom:-10px; height:10px;
-  background:conic-gradient(from -45deg at 50% 100%, #fffdf6 90deg, transparent 0) 0 0 / 17px 10px repeat-x;
+.receipt .r-sub{text-align:center; color:var(--ink-soft); font-size:12px; margin:4px 0 12px; letter-spacing:.34em; text-indent:.34em;}
+.r-line{border-top:3px dashed rgba(22,19,15,.45); margin:11px 0;}
+.r-row{display:flex; justify-content:space-between; align-items:center; gap:10px; font-size:15.5px; padding:2.5px 0;}
+.r-row .r-drink{display:flex; align-items:center; gap:9px; font-weight:700; min-width:0;}
+.r-row .r-drink img{height:50px; width:auto; display:block; flex:none;}
+.r-total-head{font-family:var(--f-ref-hand); font-size:24px; font-weight:700; padding-top:2px;}
+.r-total-list{margin:2px 0 2px;}
+.r-total-list .r-row{font-size:15px;}
+.r-total-list .r-row span:first-child{color:var(--ink-soft); white-space:nowrap;}
+.r-total-list .r-row span:last-child{font-weight:700; text-align:right;}
+.r-total-list .order-no{font-family:Georgia, 'Times New Roman', serif; font-size:19px; letter-spacing:.06em; font-weight:600;}
+.nick-zone{text-align:center; padding:4px 0 2px;}
+.nick-zone label{font-family:var(--f-ref-hand); font-size:21px; font-weight:700; display:block; margin-bottom:6px;}
+.nick-zone input{
+  width:100%; text-align:center; font-family:var(--f-ref-hand); font-size:29px; font-weight:700;
+  border:none; border-bottom:4px dashed var(--pink-deep); background:rgba(247,168,184,.16);
+  border-radius:12px 12px 0 0; padding:6px 10px 4px; color:var(--ink);
 }
-.receipt-head{text-align:center;}
-.receipt-logo{font-family:var(--f-title); font-size:19px; letter-spacing:.06em; color:var(--ink);}
-.receipt-sub{font-size:12.5px; color:#6a6050; margin-top:2px;}
-.dash{height:0; border-top:2px dashed #9a8f7c; margin:12px 0;}
-.r-row{display:flex; justify-content:space-between; align-items:baseline; gap:10px; padding:2.5px 0; font-size:13.5px;}
-.r-row span{color:#6a6050; white-space:nowrap;}
-.r-row b{font-weight:700; color:var(--ink); text-align:right;}
-.r-item{display:flex; justify-content:space-between; align-items:baseline; gap:10px; padding:6px 0 4px;}
-.r-item-name{font-family:var(--f-title); font-size:21px; color:var(--ink); line-height:1.2;}
-.r-item-qty{font-weight:700; font-size:15px;}
-.r-nick{padding:6px 0 10px; text-align:center;}
-.r-nick label{display:block; font-family:var(--f-mono); font-size:11px; letter-spacing:.16em; color:#7a6f5e; margin-bottom:1px;}
-.r-nick input{
-  width:100%; border:none; border-bottom:2.5px dashed var(--ink); background:transparent;
-  text-align:center; font-family:var(--f-hand); font-size:31px; line-height:1.2;
-  color:var(--ink); padding:2px 6px 0; border-radius:6px 6px 0 0; outline:none;
-}
-.r-nick input::placeholder{color:#9e988e; opacity:1; font-size:24px;}
-.r-nick input:focus{background:rgba(255,230,163,.55); border-bottom-style:solid;}
-.r-note{margin:2px 0 4px; text-align:center; font-family:var(--f-hand); font-size:19px; line-height:1.35; color:#514a3e;}
-.barcode{display:block; width:100%; height:46px; margin-top:8px;}
+.nick-zone input::placeholder{color:#c9bda3; opacity:1; font-size:22px;}
+.nick-zone input:focus{outline:none; background:rgba(247,168,184,.3); border-bottom-style:solid;}
+.r-note{margin:6px 0 2px; text-align:center; font-family:var(--f-ref-hand); font-size:19px; line-height:1.35; color:#514a3e;}
+.barcode{display:block; width:100%; height:44px; margin-top:8px;}
 .r-barcode-num{text-align:center; font-size:11.5px; letter-spacing:.24em; color:#514a3e; margin-top:3px;}
+@media (max-width:360px){
+  .receipt{padding:20px 16px 22px;}
+  .drink-card{min-height:158px;}
+  .drink-card img{height:94px;}
+}
 
 /* ---------- 5. 포스트잇 ---------- */
 .screen-postit{
@@ -736,12 +782,13 @@ img{-webkit-user-drag:none; user-select:none;}
 }
 .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
 
-/* v11: 모바일에서는 사이즈 화면의 보드·버튼을 한 겹 감싼 .size-layout 이 투명 상자(display:contents)로 사라진다 —
-   데스크톱에서만 좌우 2컬럼 보드로 바뀐다. .wide-bg 도 데스크톱 전용(모바일 display:none). */
+/* v11: 모바일에서는 사이즈 화면을 한 겹 감싼 .size-layout 이 투명 상자(display:contents)로 사라진다 —
+   데스크톱에서만 좌우 2컬럼으로 바뀐다.
+   v12: 와이드 전용 요소(가로 테이블·와이드 카페 음료·와이드 빗줄기)는 모바일에서 숨긴다(데스크톱 @media에서 켬). */
 .size-layout{display:contents;}
-.wide-bg{display:none;}
+.wide-tbl, .cafe-drinks-w, .fxr-w{display:none;}
 
-/* ---------- 넓은 화면(v11): PC 전 화면 풀스크린 ---------- */
+/* ---------- 넓은 화면(v12): PC 전 화면 풀스크린 + 진짜 16:9 와이드 배경 ---------- */
 @media (min-width:760px){
   body{
     background:
@@ -757,65 +804,64 @@ img{-webkit-user-drag:none; user-select:none;}
   .exterior-frame{width:100%;}
 
   /* 공통 상단바 */
-  .topbar{max-width:880px; padding:calc(22px + env(safe-area-inset-top)) 24px 10px; gap:14px;}
+  .topbar{max-width:880px; padding:calc(16px + env(safe-area-inset-top)) 24px 8px; gap:14px;}
   .topbar-h{font-size:31px;}
   .round-btn{width:54px; height:54px; border-radius:16px; font-size:26px;}
   .topbar .spacer{width:54px;}
 
-  /* 2. 메뉴 — 큼직한 메뉴판 보드 (음료 3×2) */
-  .screen-menu{padding:0 24px calc(20px + env(safe-area-inset-bottom));}
-  .board{max-width:880px; padding:24px 24px 26px; border-width:3.5px; border-radius:28px; box-shadow:7px 7px 0 var(--ink); margin-left:auto; margin-right:auto;}
-  .board-title{font-size:33px; margin-bottom:20px;}
-  .menu-grid{gap:18px;}
-  .drink-card{padding:18px 10px 14px; gap:9px; border-width:3px; border-radius:20px; box-shadow:3.5px 3.5px 0 var(--ink);}
-  .drink-card img{height:clamp(96px, 14vh, 160px);}
-  .drink-name{font-size:21px; min-height:0;}
-  .drink-check{width:30px; height:30px; right:-9px; top:-9px;}
-  .drink-check svg{width:18px; height:18px;}
-  .drink-card.selected{box-shadow:5px 5px 0 var(--ink);}
-  .screen-menu .board-cta{max-width:880px; margin:16px auto auto; padding:18px 0 calc(18px + env(safe-area-inset-bottom));}
-  .board-cta .btn{min-height:62px; font-size:23px; border-radius:18px;}
+  /* 2. 메뉴 — 참고본 큰 메뉴판 (음료 3×2) + 분홍 동그라미·'이거!' 배지 */
+  .screen-menu, .screen-size, .screen-receipt{padding:0 24px calc(12px + env(safe-area-inset-bottom));}
+  .screen-menu .topbar, .screen-size .topbar, .screen-receipt .topbar{max-width:880px;}
+  .screen-head{padding:0 20px 2px;}
+  .screen-head h2{font-size:clamp(30px, 3.4vw, 40px);}
+  .screen-body{padding:8px 0 4px;}
+  .menu-board{width:min(820px, 100%); max-width:820px; margin:0 auto; padding:20px 30px 22px;}
+  .menu-board .menu-board-title{font-size:26px; margin-bottom:4px;}
+  .drink-grid{grid-template-columns:repeat(3, minmax(0,1fr));}
+  .drink-card{min-height:196px; padding:16px 10px 12px; gap:6px;}
+  .drink-card:nth-child(odd){border-right:none;}
+  .drink-card:nth-child(-n+4){border-bottom:none;}
+  .drink-card:nth-child(3n+2){border-left:3px dashed rgba(22,19,15,.22); border-right:3px dashed rgba(22,19,15,.22);}
+  .drink-card:nth-child(-n+3){border-bottom:3px dashed rgba(22,19,15,.22);}
+  .drink-card img{height:clamp(108px, 14vh, 148px);}
+  .drink-card .dn{font-size:25px;}
+  .drink-card[aria-pressed="true"]::before{width:150px; height:150px; top:12px;}
+  .drink-card[aria-pressed="true"]::after{font-size:17px; right:12px;}
+  .screen-foot{padding:10px 20px calc(14px + env(safe-area-inset-bottom)); gap:18px;}
+  .pbtn.primary{font-size:27px; min-width:280px; min-height:58px;}
 
-  /* 3. 사이즈 — 좌: 큰 미리보기 / 우: 사이즈 4개 + 다음 버튼 */
-  .screen-size{padding:0 24px calc(20px + env(safe-area-inset-bottom));}
-  .screen-size .topbar{max-width:1060px;}
+  /* 3. 사이즈 — 좌: 큰 미리보기 / 우: 사이즈 4개 (선택하면 사진 크기·분홍 행이 바뀐다) */
   .size-layout{
-    display:grid; grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr); grid-template-rows:minmax(0,1fr) auto;
-    column-gap:24px; row-gap:16px; width:100%; max-width:1060px; margin:auto;
-    background:var(--cream); border:3.5px solid var(--ink); border-radius:28px;
-    box-shadow:7px 7px 0 var(--ink); padding:24px;
+    display:grid; grid-template-columns:minmax(0,1fr) minmax(0,.95fr); grid-template-rows:auto auto;
+    column-gap:34px; row-gap:8px; width:100%; max-width:980px; margin:auto; align-items:center;
   }
-  .size-board{display:contents;}
-  .size-layout .board-cta{display:contents;}
-  .size-photo{grid-column:1; grid-row:1 / span 2; height:auto; min-height:clamp(340px, 54vh, 540px); margin:0; border-width:3px; border-radius:20px;}
-  .size-photo img{max-height:72%; max-width:76%;}
-  .size-list{grid-column:2; grid-row:1; align-self:stretch; justify-content:center; gap:12px;}
-  .size-row{min-height:70px; padding:12px 20px; border-width:3px; border-radius:18px; box-shadow:3.5px 3.5px 0 var(--ink);}
-  .size-row.selected{box-shadow:5px 5px 0 var(--ink);}
-  .sz-check{width:33px; height:33px; border-radius:9px;}
-  .sz-check svg{width:23px; height:23px;}
-  .sz-name{font-size:26px;}
-  .sz-time{font-size:23px;}
-  #btnSizeNext{grid-column:2; grid-row:2; width:100%;}
+  .size-stage{grid-column:1; grid-row:1; height:auto; min-height:clamp(300px, 46vh, 480px);}
+  .size-stage img{max-height:100%; max-width:100%;}
+  .size-list{grid-column:2; grid-row:1; width:100%; max-width:none; margin-top:0; gap:12px; align-self:center;}
+  .size-row{min-height:66px; padding:12px 24px;}
+  .size-row .sz-name{font-size:28px;}
+  .size-row .sz-time{font-size:19px;}
+  .size-foot{grid-column:1 / -1; grid-row:2; padding:10px 0 4px;}
 
-  /* 4. 영수증 — 화면 중앙에 큼직한 영수증 카드 */
-  .screen-receipt .topbar{max-width:600px;}
-  .receipt-wrap{max-width:600px; gap:30px; padding-top:6px; justify-content:center;}
-  .receipt{width:min(100%, 460px); padding:26px 28px 36px; font-size:15px; border-width:3.5px;}
-  .receipt-logo{font-size:24px;}
-  .receipt-sub{font-size:13.5px;}
-  .dash{margin:14px 0;}
-  .r-row{font-size:15px; padding:3px 0;}
-  .r-item-name{font-size:27px;}
-  .r-item-qty{font-size:18px;}
-  .r-nick{padding:8px 0 12px;}
-  .r-nick label{font-size:12.5px;}
-  .r-nick input{font-size:38px;}
-  .r-nick input::placeholder{font-size:30px;}
-  .r-note{font-size:22px;}
-  .barcode{height:56px;}
-  .r-barcode-num{font-size:13px;}
-  #btnToPostit{width:min(100%, 460px); align-self:center; min-height:62px; font-size:23px; border-radius:18px;}
+  /* 4. 영수증 — 화면 중앙에 큼직한 참고본 영수증 카드 */
+  .receipt-wrap{max-width:600px; padding:0;}
+  .receipt{width:min(100%, 460px); padding:19px 30px 16px; font-size:16px;}
+  .receipt h3{font-size:29px;}
+  .receipt .r-sub{font-size:12.5px; margin:2px 0 9px;}
+  .r-line{margin:8px 0;}
+  .r-row{font-size:16.5px; padding:2px 0;}
+  .r-row .r-drink img{height:50px;}
+  .r-total-head{font-size:24px; padding-top:0;}
+  .r-total-list .r-row{font-size:16px;}
+  .r-total-list .order-no{font-size:21px;}
+  .nick-zone{padding:2px 0 0;}
+  .nick-zone label{font-size:21px; margin-bottom:3px;}
+  .nick-zone input{font-size:29px; padding:4px 10px 2px;}
+  .nick-zone input::placeholder{font-size:22px;}
+  .r-note{font-size:19px; margin:2px 0 0;}
+  .barcode{height:38px; margin-top:5px;}
+  .r-barcode-num{font-size:12px;}
+  .screen-foot .pbtn.ghost{font-size:16.5px;}
 
   /* 5. 포스트잇 — 화면 중앙에 큰 포스트잇 카드 */
   .screen-postit .topbar{max-width:660px;}
@@ -832,28 +878,23 @@ img{-webkit-user-drag:none; user-select:none;}
   .screen-focus{padding:0; align-items:stretch; justify-content:flex-start;}
   .focus-col{width:100%; max-width:none; height:100dvh; max-height:100dvh;}
   .stage{border:none; border-radius:0; box-shadow:none; flex:1 1 auto; min-height:0;}
-  /* 좌우 확장 배경: 같은 배경을 가로로 늘려 크게 흐린 앰비언트 + 가로 전체 나무 테이블 */
-  .wide-bg{display:block; position:absolute; inset:0; z-index:1; overflow:hidden; background:#e9dfc9; pointer-events:none;}
-  .wide-amb{
-    position:absolute; inset:-80px; opacity:0;
-    background-position:center; background-size:100% 100%; background-repeat:no-repeat;
-    filter:blur(64px) saturate(1.06) brightness(1.05);
-  }
-  .wide-bg::after{
-    content:""; position:absolute; inset:0; z-index:3; pointer-events:none;
-    background:linear-gradient(90deg, rgba(247,239,221,.34) 0%, rgba(247,239,221,.12) 12%, rgba(247,239,221,0) 30%, rgba(247,239,221,0) 70%, rgba(247,239,221,.12) 88%, rgba(247,239,221,.34) 100%);
-  }
+  /* v12: 진짜 16:9 와이드 원화(bg-*-wide.webp)가 무대를 cover로 꽉 채운다 — 블러 앰비언트·좌우 페이드 마스크 없음.
+     #scene은 JS가 와이드 원화의 cover 영역(비율 유지, 아래 맞춤)으로 잡고, 오버레이는 모두 그 좌표계를 따른다. */
   .wide-tbl{
-    position:absolute; left:0; right:0; bottom:0; z-index:4; height:var(--table-h, 30.4%);
-    background:url(assets/bg-clean.webp) center bottom / 100% calc(var(--table-h, 30.4%) * 3.2877) no-repeat;
+    display:block; position:absolute; left:0; right:0; bottom:0; z-index:4; height:26%;
+    background:url(assets/bg-clean.webp) center bottom / 100% 328.77% no-repeat; pointer-events:none;
   }
-  /* 원화(900×1200)는 JS가 세로에 맞춰 가운데 놓는다 — 좌우 가장자리는 흐린 확장 배경으로 부드럽게 페이드 */
-  .bg-img{
-    -webkit-mask-image:linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
-    mask-image:linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
-  }
-  /* 테라스 자동차·보행자는 화면 끝에서 끝까지 지나간다 */
-  .street-layer{top:var(--scene-top, 0px); bottom:0; left:calc(-1 * var(--side-l, 0px)); right:calc(-1 * var(--side-r, 0px));}
+  .stage[data-bg="library"] .wide-tbl{height:27.4%;}
+  /* 모바일 좌표(900×1200) 오버레이는 데스크톱에서 숨기고, 와이드 좌표 오버레이를 보인다 */
+  .cafe-drinks-m{display:none;}
+  .cafe-drinks-w{display:block;}
+  .fxc, .fxl{display:none;}
+  .fxr:not(.fxr-w){display:none;}
+  .fxr-w{display:block;}
+  /* 테라스: 와이드 거리의 인도·도로 띠 (와이드 원화 1344×756 실측 %) — 차·보행자·강아지가 화면 끝에서 끝까지 지나간다 */
+  .street-layer{top:0; bottom:0; left:0; right:0;}
+  .walk-side{top:54.3%; height:4.0%;}
+  .road-side{top:58.2%; height:9.1%;}
 
   /* 상단 매달린 간판·타이머·좌우 화살표 */
   .focus-signs{left:clamp(14px, 2.2vw, 40px); right:clamp(14px, 2.2vw, 40px);}
@@ -907,32 +948,50 @@ img{-webkit-user-drag:none; user-select:none;}
 @media (min-width:1024px){
   .entry-wrap{max-width:min(82vw, 1180px);}
   .topbar-h{font-size:clamp(31px, 2.2vw, 38px);}
-  .screen-menu .topbar{max-width:920px;}
-  .board{max-width:920px; padding:28px 28px 30px;}
-  .board-title{font-size:36px; margin-bottom:22px;}
-  .drink-card img{height:clamp(120px, 15vh, 172px);}
-  .drink-name{font-size:23px;}
-  .screen-menu .board-cta{max-width:920px;}
-  .board-cta .btn{min-height:66px; font-size:26px;}
-  .screen-size .topbar{max-width:1100px;}
-  .size-layout{max-width:1100px; padding:28px; column-gap:28px;}
-  .size-photo{min-height:clamp(380px, 56vh, 580px);}
-  .size-row{min-height:76px;}
-  .sz-name{font-size:28px;}
-  .sz-time{font-size:25px;}
-  .screen-receipt .topbar{max-width:600px;}
-  .receipt{width:min(100%, 480px); padding:30px 32px 40px;}
-  #btnToPostit{width:min(100%, 480px);}
-  #btnToPostit, .postit-wrap .btn{min-height:66px; font-size:26px;}
+  .screen-menu .topbar, .screen-size .topbar, .screen-receipt .topbar{max-width:960px;}
+  .menu-board{width:min(860px, 100%); max-width:860px; padding:22px 34px 24px;}
+  .drink-card{min-height:212px;}
+  .drink-card img{height:clamp(112px, 14.5vh, 152px);}
+  .size-layout{max-width:1040px; column-gap:40px;}
+  .size-row{min-height:72px;}
+  .size-row .sz-name{font-size:30px;}
+  .size-row .sz-time{font-size:20px;}
+  .receipt{width:min(100%, 480px); padding:26px 32px 24px;}
   .postit-card{width:min(100%, 590px);}
   .postit-wrap .btn{max-width:590px;}
   .mixer{flex-basis:560px;}
   .vol-row{flex-basis:360px;}
   .mix-btn{min-height:58px; font-size:13.5px;}
 }
+
+/* 아주 큰 모니터(1500px+): 보드·글씨를 한 단계 더 크게 */
+@media (min-width:1500px){
+  .topbar-h{font-size:38px;}
+  .screen-head h2{font-size:46px;}
+  .menu-board{width:min(980px, 100%); max-width:980px; padding:26px 40px 28px;}
+  .menu-board .menu-board-title{font-size:30px;}
+  .drink-card{min-height:246px;}
+  .drink-card img{height:clamp(150px, 15vh, 186px);}
+  .drink-card .dn{font-size:29px;}
+  .drink-card[aria-pressed="true"]::before{width:184px; height:184px;}
+  .pbtn.primary{font-size:30px; min-width:320px; min-height:64px;}
+  .size-layout{max-width:1180px;}
+  .size-row{min-height:82px;}
+  .size-row .sz-name{font-size:34px;}
+  .size-row .sz-time{font-size:23px;}
+  .receipt{width:min(100%, 540px); padding:24px 38px 20px;}
+  .receipt h3{font-size:34px;}
+  .r-row{font-size:18.5px;}
+  .r-total-list .r-row{font-size:18px;}
+  .r-total-list .order-no{font-size:24px;}
+  .r-total-head{font-size:28px;}
+  .nick-zone input{font-size:34px;}
+  .r-note{font-size:22px;}
+  .barcode{height:44px;}
+}
 @media (prefers-reduced-motion:reduce){
   .street-layer *, .steam path, .fx-svg *, .bg-arrow{animation:none !important;}
-  .size-photo img{transition:none !important;}
+  .size-stage img{transition:none !important;}
 }
 </style>
 </head>
@@ -1057,18 +1116,23 @@ img{-webkit-user-drag:none; user-select:none;}
     </div>
   </section>
 
-  <!-- ================= 2. 메뉴 ================= -->
+  <!-- ================= 2. 메뉴 (v12: 참고본 스타일) ================= -->
   <section class="screen screen-menu" id="screen-menu" aria-label="음료 고르기">
     <header class="topbar">
       <button class="round-btn" type="button" data-back="entry" aria-label="입구로 돌아가기">←</button>
       <span class="spacer" aria-hidden="true"></span>
     </header>
-    <div class="board menu-board">
-      <h2 class="board-title">음료를 골라주세요.</h2>
-      <div class="menu-grid" id="menuGrid"></div>
+    <div class="screen-head">
+      <h2>음료를 골라주세요<svg class="squiggle" viewBox="0 0 300 11" preserveAspectRatio="none" aria-hidden="true"><path d="M2 7 Q40 1 78 6 T154 6 T230 5 T298 6" fill="none" stroke="#ef7d9b" stroke-width="4.5" stroke-linecap="round"/></svg></h2>
     </div>
-    <div class="board-cta">
-      <button class="btn btn-wide" id="btnMenuNext" type="button" disabled>다음 -&gt;</button>
+    <div class="screen-body">
+      <div class="menu-board">
+        <p class="menu-board-title">MENU</p>
+        <div class="drink-grid" id="menuGrid"></div>
+      </div>
+    </div>
+    <div class="screen-foot">
+      <button class="pbtn primary" id="btnMenuNext" type="button" disabled>다음 -&gt;</button>
     </div>
   </section>
 
@@ -1080,17 +1144,16 @@ img{-webkit-user-drag:none; user-select:none;}
       <span class="spacer" aria-hidden="true"></span>
     </header>
     <div class="size-layout">
-      <div class="board size-board">
-        <div class="size-photo" id="sizePhoto"><img id="sizeDrinkImg" src="assets/drink-americano.webp" alt="선택한 음료"></div>
-        <div class="size-list" id="sizeList"></div>
-      </div>
-      <div class="board-cta">
-        <button class="btn btn-wide" id="btnSizeNext" type="button" disabled>다음 -&gt;</button>
+      <div class="size-stage" id="sizePhoto"><img id="sizeDrinkImg" src="assets/drink-americano.webp" alt="선택한 음료" draggable="false"></div>
+      <div class="size-list" id="sizeList" role="group" aria-label="사이즈 목록"></div>
+      <div class="screen-foot size-foot">
+        <button class="pbtn ghost" type="button" data-back="menu">&lt;- 이전</button>
+        <button class="pbtn primary" id="btnSizeNext" type="button" disabled>다음 -&gt;</button>
       </div>
     </div>
   </section>
 
-  <!-- ================= 4. 영수증 ================= -->
+  <!-- ================= 4. 영수증 (v12: 참고본 스타일) ================= -->
   <section class="screen screen-receipt" id="screen-receipt" aria-label="주문 영수증">
     <header class="topbar">
       <button class="round-btn" type="button" data-back="size" aria-label="사이즈로 돌아가기">←</button>
@@ -1098,30 +1161,36 @@ img{-webkit-user-drag:none; user-select:none;}
     </header>
     <div class="receipt-wrap">
       <article class="receipt" aria-label="주문 영수증">
-        <div class="receipt-head">
-          <div class="receipt-logo">CAFE POMODORO</div>
-          <div class="receipt-sub">주문 영수증</div>
+        <h3>cafe pomodoro</h3>
+        <p class="r-sub">ORDER</p>
+        <div class="r-line"></div>
+        <div class="r-row">
+          <span class="r-drink"><span id="receiptDrinkArt"></span><span id="receiptDrinkName">아메리카노</span></span>
+          <span id="receiptSize">medium</span>
         </div>
-        <div class="dash"></div>
-        <div class="r-row"><span>주문번호</span><b id="rcNo">No. 0000</b></div>
-        <div class="r-row"><span>주문 시각</span><b id="rcTime">-</b></div>
-        <div class="dash"></div>
-        <div class="r-item">
-          <span class="r-item-name" id="rcDrink">-</span>
-          <span class="r-item-qty">× 1</span>
-        </div>
-        <div class="r-row"><span>사이즈 (집중 시간)</span><b id="rcSize">-</b></div>
-        <div class="dash"></div>
-        <div class="r-nick">
-          <label for="rcNick">NICKNAME</label>
+        <div class="r-row"><span>집중 시간</span><span id="receiptTime">45분</span></div>
+        <div class="r-line"></div>
+        <div class="nick-zone">
+          <label for="rcNick">닉네임</label>
           <input id="rcNick" type="text" maxlength="12" placeholder="손님" autocomplete="off" spellcheck="false">
         </div>
-        <div class="dash"></div>
+        <div class="r-line"></div>
+        <div class="r-total-head">합계</div>
+        <div class="r-total-list">
+          <div class="r-row"><span>메뉴</span><span id="totalDrink">말차라떼</span></div>
+          <div class="r-row"><span>사이즈</span><span id="totalSize">medium</span></div>
+          <div class="r-row"><span>집중 시간</span><span id="totalTime">45분</span></div>
+          <div class="r-row"><span>주문번호</span><span class="order-no" id="totalOrderNo">#0000</span></div>
+        </div>
+        <div class="r-line"></div>
         <p class="r-note">오늘의 한 잔이<br>차분한 집중을 데려오길 :)</p>
         <svg class="barcode" id="rcBarcode" viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden="true"></svg>
         <div class="r-barcode-num" id="rcBarcodeNum">0000 0000 0000</div>
       </article>
-      <button class="btn btn-wide" id="btnToPostit" type="button">다음 -&gt;</button>
+    </div>
+    <div class="screen-foot">
+      <button class="pbtn ghost" type="button" data-back="size">&lt;- 이전</button>
+      <button class="pbtn primary" id="btnToPostit" type="button">다음 -&gt;</button>
     </div>
   </section>
 
@@ -1148,22 +1217,27 @@ img{-webkit-user-drag:none; user-select:none;}
   <section class="screen screen-focus" id="screen-focus" aria-label="집중 화면">
     <div class="focus-col">
       <div class="stage" id="stage" data-bg="clean">
-        <!-- v11(데스크톱 전용): 좌우 확장 배경 — 같은 배경을 가로로 늘려 크게 흐린 앰비언트 2장(크로스페이드) + 가로 전체 나무 테이블 -->
-        <div class="wide-bg" aria-hidden="true">
-          <div class="wide-amb" id="ambA"></div>
-          <div class="wide-amb" id="ambB"></div>
-          <div class="wide-tbl" id="wideTbl"></div>
-        </div>
         <div class="scene" id="scene">
           <img class="bg-img" id="bgA" alt="" draggable="false">
           <img class="bg-img" id="bgB" alt="" draggable="false">
 
-          <!-- 카페: 4마리 헤드폰 캐릭터의 작은 테이블 위 실사 음료 컷아웃 4종 -->
-          <div class="cafe-drinks" id="cafeDrinks" aria-hidden="true">
+          <!-- v12(데스크톱 전용): 공통 나무 테이블 — 와이드 원화의 바닥·창턱(하위 약 26%) 위에 이어 놓인다 -->
+          <div class="wide-tbl" id="wideTbl" aria-hidden="true"></div>
+
+          <!-- 카페(모바일): 포트레이트 원화(900×1200)의 4마리 헤드폰 캐릭터 작은 테이블 위 실사 음료 컷아웃 4종 -->
+          <div class="cafe-drinks cafe-drinks-m" id="cafeDrinks" aria-hidden="true">
             <img class="cafe-drink" src="assets/drink-americano.webp" alt="" style="left:46.89%; bottom:60.42%; height:5.5%;" draggable="false">
             <img class="cafe-drink" src="assets/drink-latte.webp" alt="" style="left:56.44%; bottom:60.08%; height:5.33%;" draggable="false">
             <img class="cafe-drink" src="assets/drink-matcha.webp" alt="" style="left:42.22%; bottom:39.25%; height:6.33%;" draggable="false">
             <img class="cafe-drink" src="assets/drink-strawberry.webp" alt="" style="left:58%; bottom:38.58%; height:6.33%;" draggable="false">
+          </div>
+
+          <!-- 카페(데스크톱 와이드): bg-cafe-wide.webp(1344×756 좌표 실측)의 4마리 작은 테이블 위 실사 음료 4종 -->
+          <div class="cafe-drinks cafe-drinks-w" id="cafeDrinksWide" aria-hidden="true">
+            <img class="cafe-drink" src="assets/drink-americano.webp" alt="" style="left:46.7%; bottom:57.2%; height:4.3%;" draggable="false">
+            <img class="cafe-drink" src="assets/drink-latte.webp" alt="" style="left:54.0%; bottom:58.7%; height:4.2%;" draggable="false">
+            <img class="cafe-drink" src="assets/drink-matcha.webp" alt="" style="left:46.0%; bottom:34.2%; height:5.0%;" draggable="false">
+            <img class="cafe-drink" src="assets/drink-strawberry.webp" alt="" style="left:53.5%; bottom:34.0%; height:5.0%;" draggable="false">
           </div>
 
           <!-- 카페: 캐릭터 4마리 주변 미세 애니메이션 (반짝임·음표·하트) -->
@@ -1326,6 +1400,130 @@ img{-webkit-user-drag:none; user-select:none;}
             </svg>
           </div>
           <!-- RAIN-FX-END -->
+<!-- RAIN-FX-WIDE-START (tools/doodle-v12-rainfx.py 로 생성) -->
+          <!-- 비 오는 창가(데스크톱 와이드): 파노라마 창 유리창 판마다 클립된 빗줄기·빗방울 -->
+          <div class="fx fxr fxr-w" id="fxRainyWide" aria-hidden="true">
+            <svg class="fx-svg" viewBox="0 0 1344 756" preserveAspectRatio="none">
+              <defs>
+                <clipPath id="rainGlassWide"><path clip-rule="evenodd" d="M0,67.0 L79,73.3 L79,217.8 L0,214.4 Z M0,222.2 L79,225.7 L79,391.8 L0,392.0 Z M0,398.3 L79,398.0 L79,544.3 L0,547.2 Z M88,74.0 L234,85.5 L234,224.5 L88,218.2 Z M88,226.1 L234,232.6 L234,391.3 L88,391.7 Z M88,397.9 L234,397.4 L234,538.7 L88,544.0 Z M247,86.5 L383,97.3 L383,231.0 L247,225.1 Z M247,233.2 L383,239.3 L383,390.9 L247,391.3 Z M247,397.4 L383,396.9 L383,533.3 L247,538.2 Z M394,98.1 L520,108.1 L520,236.9 L394,231.5 Z M394,239.8 L520,245.4 L520,390.5 L394,390.9 Z M394,396.8 L520,396.4 L520,528.4 L394,532.9 Z M532,109.0 L661,119.2 L661,243.0 L532,237.4 Z M532,245.9 L661,251.7 L661,390.1 L532,390.5 Z M532,396.3 L661,395.8 L661,523.3 L532,527.9 Z M682,120.9 L804,130.5 L804,249.2 L682,243.9 Z M682,252.6 L804,258.0 L804,389.7 L682,390.1 Z M682,395.8 L804,395.3 L804,518.1 L682,522.5 Z M816,131.5 L927,140.2 L927,254.5 L816,249.7 Z M816,258.6 L927,263.5 L927,389.4 L816,389.7 Z M816,395.3 L927,394.9 L927,513.6 L816,517.7 Z M943,141.5 L1058,150.6 L1058,260.1 L943,255.2 Z M943,264.2 L1058,269.4 L1058,389.0 L943,389.3 Z M943,394.8 L1058,394.4 L1058,508.9 L943,513.1 Z M1064,151.0 L1140,157.0 L1140,263.7 L1064,260.4 Z M1064,269.6 L1140,273.0 L1140,388.8 L1064,389.0 Z M1064,394.4 L1140,394.1 L1140,478 L1068,478 L1064,490 Z M426,86 L516,86 L516,200 L426,200 Z"/></clipPath>
+              </defs>
+              <g clip-path="url(#rainGlassWide)">
+                <g class="rain-lines">
+                  <line class="rs" x1="848.3" y1="354.7" x2="837.8" y2="398.5" stroke-width="1.5" style="opacity:0.45; --d:1.72s; --dl:-1.63s"/>
+                  <line class="rs rs2" x1="196.4" y1="246.5" x2="188.2" y2="280.7" stroke-width="1.49" style="opacity:0.29; --d:2.17s; --dl:-2.01s"/>
+                  <line class="rs" x1="112.5" y1="173.9" x2="102.3" y2="216.6" stroke-width="1.7" style="opacity:0.35; --d:2.10s; --dl:-0.87s"/>
+                  <line class="rs" x1="142.3" y1="508.7" x2="132.9" y2="547.7" stroke-width="1.9" style="opacity:0.4; --d:1.42s; --dl:-0.89s"/>
+                  <line class="rs" x1="346.8" y1="155.0" x2="337.4" y2="194.1" stroke-width="1.5" style="opacity:0.52; --d:1.37s; --dl:-1.29s"/>
+                  <line class="rs" x1="124.6" y1="404.7" x2="117.0" y2="436.4" stroke-width="2.5" style="opacity:0.39; --d:2.56s; --dl:-1.20s"/>
+                  <line class="rs" x1="274.0" y1="498.2" x2="265.7" y2="532.9" stroke-width="1.9" style="opacity:0.49; --d:2.08s; --dl:-0.18s"/>
+                  <line class="rs" x1="558.9" y1="338.1" x2="548.9" y2="379.9" stroke-width="2.5" style="opacity:0.44; --d:1.38s; --dl:-0.46s"/>
+                  <line class="rs rs2" x1="423.3" y1="333.4" x2="415.9" y2="364.2" stroke-width="1.23" style="opacity:0.37; --d:1.53s; --dl:-0.35s"/>
+                  <line class="rs rs2" x1="497.2" y1="345.3" x2="486.8" y2="388.7" stroke-width="0.98" style="opacity:0.23; --d:1.63s; --dl:-1.44s"/>
+                  <line class="rs" x1="782.7" y1="305.0" x2="774.8" y2="337.7" stroke-width="1.9" style="opacity:0.33; --d:1.73s; --dl:-0.62s"/>
+                  <line class="rs" x1="594.3" y1="324.0" x2="584.7" y2="363.9" stroke-width="1.7" style="opacity:0.51; --d:2.37s; --dl:-1.35s"/>
+                  <line class="rs" x1="367.8" y1="473.2" x2="358.9" y2="510.4" stroke-width="2.3" style="opacity:0.37; --d:1.95s; --dl:-0.21s"/>
+                  <line class="rs" x1="363.8" y1="311.1" x2="352.8" y2="356.7" stroke-width="2.5" style="opacity:0.39; --d:2.34s; --dl:-0.12s"/>
+                  <line class="rs" x1="369.6" y1="110.6" x2="362.2" y2="141.6" stroke-width="1.5" style="opacity:0.42; --d:2.24s; --dl:-1.63s"/>
+                  <line class="rs" x1="560.7" y1="208.5" x2="553.0" y2="240.5" stroke-width="2.5" style="opacity:0.54; --d:2.39s; --dl:-0.95s"/>
+                  <line class="rs" x1="735.8" y1="327.5" x2="726.7" y2="365.4" stroke-width="1.5" style="opacity:0.56; --d:2.43s; --dl:-0.76s"/>
+                  <line class="rs" x1="603.0" y1="425.2" x2="595.5" y2="456.4" stroke-width="1.7" style="opacity:0.37; --d:2.58s; --dl:-0.81s"/>
+                  <line class="rs" x1="699.3" y1="261.9" x2="690.9" y2="297.0" stroke-width="2.1" style="opacity:0.43; --d:2.59s; --dl:-0.69s"/>
+                  <line class="rs" x1="1082.9" y1="319.3" x2="1074.4" y2="354.7" stroke-width="2.3" style="opacity:0.33; --d:1.95s; --dl:-1.11s"/>
+                  <line class="rs" x1="72.5" y1="420.6" x2="64.3" y2="454.8" stroke-width="2.3" style="opacity:0.32; --d:1.71s; --dl:-1.25s"/>
+                  <line class="rs" x1="838.9" y1="345.6" x2="829.0" y2="387.1" stroke-width="2.5" style="opacity:0.31; --d:1.75s; --dl:-1.05s"/>
+                  <line class="rs rs2" x1="504.1" y1="358.1" x2="495.4" y2="394.7" stroke-width="1.49" style="opacity:0.37; --d:2.35s; --dl:-0.39s"/>
+                  <line class="rs" x1="58.5" y1="297.7" x2="48.2" y2="340.7" stroke-width="1.5" style="opacity:0.32; --d:2.22s; --dl:-1.19s"/>
+                  <line class="rs" x1="437.8" y1="268.0" x2="428.6" y2="306.5" stroke-width="2.1" style="opacity:0.39; --d:1.45s; --dl:-0.65s"/>
+                  <line class="rs" x1="1126.3" y1="204.8" x2="1116.9" y2="244.2" stroke-width="2.5" style="opacity:0.44; --d:1.84s; --dl:-1.69s"/>
+                  <line class="rs" x1="740.0" y1="145.1" x2="729.5" y2="188.8" stroke-width="2.1" style="opacity:0.44; --d:1.88s; --dl:-0.92s"/>
+                  <line class="rs" x1="1104.3" y1="187.4" x2="1094.5" y2="228.1" stroke-width="2.5" style="opacity:0.48; --d:1.67s; --dl:-0.76s"/>
+                  <line class="rs" x1="603.6" y1="138.0" x2="594.5" y2="175.8" stroke-width="2.5" style="opacity:0.32; --d:2.07s; --dl:-1.57s"/>
+                  <line class="rs" x1="252.3" y1="321.2" x2="243.8" y2="356.6" stroke-width="2.5" style="opacity:0.39; --d:2.26s; --dl:-1.78s"/>
+                  <line class="rs" x1="179.1" y1="124.2" x2="171.2" y2="157.1" stroke-width="2.5" style="opacity:0.45; --d:2.74s; --dl:-0.86s"/>
+                  <line class="rs" x1="223.6" y1="444.8" x2="215.7" y2="477.7" stroke-width="1.5" style="opacity:0.53; --d:1.61s; --dl:-1.02s"/>
+                  <line class="rs" x1="18.7" y1="445.8" x2="10.1" y2="481.6" stroke-width="2.5" style="opacity:0.31; --d:1.70s; --dl:-0.65s"/>
+                  <line class="rs" x1="137.7" y1="153.8" x2="127.1" y2="198.0" stroke-width="2.1" style="opacity:0.3; --d:1.78s; --dl:-0.46s"/>
+                  <line class="rs" x1="574.8" y1="298.5" x2="566.0" y2="335.0" stroke-width="1.9" style="opacity:0.54; --d:2.33s; --dl:-2.20s"/>
+                  <line class="rs rs2" x1="1008.5" y1="357.7" x2="1000.0" y2="392.9" stroke-width="1.23" style="opacity:0.37; --d:2.37s; --dl:-1.72s"/>
+                  <line class="rs rs2" x1="471.5" y1="317.1" x2="461.7" y2="357.9" stroke-width="0.98" style="opacity:0.28; --d:1.99s; --dl:-1.75s"/>
+                  <line class="rs" x1="596.7" y1="163.5" x2="586.8" y2="204.6" stroke-width="2.3" style="opacity:0.49; --d:2.66s; --dl:-1.81s"/>
+                  <line class="rs rs2" x1="602.1" y1="202.1" x2="594.3" y2="234.7" stroke-width="0.98" style="opacity:0.36; --d:1.84s; --dl:-1.78s"/>
+                  <line class="rs rs2" x1="735.6" y1="176.5" x2="728.2" y2="207.2" stroke-width="0.98" style="opacity:0.31; --d:2.51s; --dl:-0.85s"/>
+                  <line class="rs" x1="278.0" y1="461.0" x2="268.6" y2="500.2" stroke-width="2.5" style="opacity:0.53; --d:2.41s; --dl:-2.17s"/>
+                  <line class="rs" x1="481.8" y1="496.3" x2="471.8" y2="537.9" stroke-width="1.9" style="opacity:0.48; --d:1.76s; --dl:-1.54s"/>
+                  <line class="rs" x1="399.6" y1="105.0" x2="389.7" y2="146.2" stroke-width="2.5" style="opacity:0.47; --d:2.59s; --dl:-0.55s"/>
+                  <line class="rs" x1="739.8" y1="263.3" x2="732.2" y2="294.8" stroke-width="1.5" style="opacity:0.33; --d:2.15s; --dl:-1.83s"/>
+                  <line class="rs" x1="453.5" y1="281.1" x2="442.6" y2="326.8" stroke-width="1.9" style="opacity:0.35; --d:2.62s; --dl:-1.44s"/>
+                  <line class="rs rs2" x1="135.0" y1="307.7" x2="124.4" y2="352.2" stroke-width="1.62" style="opacity:0.29; --d:1.99s; --dl:-1.84s"/>
+                  <line class="rs" x1="209.0" y1="253.8" x2="198.3" y2="298.4" stroke-width="1.5" style="opacity:0.3; --d:1.41s; --dl:-1.32s"/>
+                  <line class="rs" x1="823.6" y1="409.3" x2="814.9" y2="445.1" stroke-width="2.1" style="opacity:0.47; --d:2.06s; --dl:-0.64s"/>
+                  <line class="rs rs2" x1="314.7" y1="332.2" x2="304.8" y2="373.5" stroke-width="0.98" style="opacity:0.35; --d:1.44s; --dl:-0.16s"/>
+                  <line class="rs rs2" x1="268.5" y1="104.6" x2="258.3" y2="147.0" stroke-width="1.1" style="opacity:0.36; --d:2.70s; --dl:-0.12s"/>
+                  <line class="rs" x1="364.9" y1="155.7" x2="354.1" y2="200.7" stroke-width="2.1" style="opacity:0.49; --d:1.47s; --dl:-0.26s"/>
+                  <line class="rs" x1="838.6" y1="464.7" x2="829.1" y2="504.3" stroke-width="2.1" style="opacity:0.45; --d:1.95s; --dl:-1.90s"/>
+                  <line class="rs" x1="962.6" y1="165.3" x2="954.2" y2="200.0" stroke-width="2.1" style="opacity:0.5; --d:1.57s; --dl:-0.62s"/>
+                  <line class="rs rs2" x1="772.4" y1="299.7" x2="762.6" y2="340.6" stroke-width="1.62" style="opacity:0.32; --d:1.59s; --dl:-0.82s"/>
+                  <line class="rs" x1="420.9" y1="304.4" x2="411.9" y2="341.8" stroke-width="2.3" style="opacity:0.42; --d:1.53s; --dl:-1.51s"/>
+                  <line class="rs" x1="904.9" y1="181.0" x2="894.3" y2="225.2" stroke-width="2.3" style="opacity:0.45; --d:2.23s; --dl:-1.28s"/>
+                  <line class="rs" x1="637.7" y1="431.5" x2="627.6" y2="473.4" stroke-width="1.9" style="opacity:0.42; --d:2.25s; --dl:-2.15s"/>
+                  <line class="rs" x1="400.9" y1="437.1" x2="392.8" y2="471.0" stroke-width="1.7" style="opacity:0.53; --d:2.34s; --dl:-1.82s"/>
+                  <line class="rs" x1="158.2" y1="464.2" x2="149.1" y2="502.1" stroke-width="1.5" style="opacity:0.32; --d:2.49s; --dl:-0.40s"/>
+                  <line class="rs" x1="107.5" y1="243.8" x2="98.3" y2="282.3" stroke-width="1.9" style="opacity:0.33; --d:2.72s; --dl:-2.58s"/>
+                  <line class="rs" x1="194.8" y1="345.6" x2="187.5" y2="375.8" stroke-width="1.9" style="opacity:0.37; --d:2.54s; --dl:-1.21s"/>
+                  <line class="rs" x1="569.4" y1="281.5" x2="558.5" y2="327.2" stroke-width="2.5" style="opacity:0.44; --d:1.66s; --dl:-0.97s"/>
+                </g>
+                <g class="rain-drops">
+                  <g transform="translate(605.3 153.9)"><g class="drop" style="--dist:41px; --dd:9.7s; --dl:-3.4s"><g transform="scale(0.92)"><path class="drop-tail" d="M0,-5 Q0.7,-22.5 0,-35.5"/><path class="drop-body" d="M0,-8 C3.7,-2.7 5.5,0.4 5.5,3.4 A5.5 5.5 0 1 1 -5.5 3.4 C-5.5,0.4 -3.7,-2.7 0,-8 Z"/><ellipse class="drop-hl" cx="-1.7" cy="2.2" rx="1.3" ry="2"/></g></g></g>
+                  <g transform="translate(498.1 258.3)"><g class="drop" style="--dist:47px; --dd:9.4s; --dl:-7.8s"><g transform="scale(0.89)"><path class="drop-tail" d="M0,-5 Q0.7,-21.9 0,-34.9"/><path class="drop-body" d="M0,-8 C3.7,-2.7 5.5,0.4 5.5,3.4 A5.5 5.5 0 1 1 -5.5 3.4 C-5.5,0.4 -3.7,-2.7 0,-8 Z"/><ellipse class="drop-hl" cx="-1.7" cy="2.2" rx="1.3" ry="2"/></g></g></g>
+                  <g transform="translate(404.7 268.4)"><g class="drop" style="--dist:38px; --dd:8.7s; --dl:-7.0s"><g transform="scale(0.75)"><path class="drop-tail" d="M0,-5 Q0.7,-19.2 0,-32.2"/><path class="drop-body" d="M0,-8 C3.7,-2.7 5.5,0.4 5.5,3.4 A5.5 5.5 0 1 1 -5.5 3.4 C-5.5,0.4 -3.7,-2.7 0,-8 Z"/><ellipse class="drop-hl" cx="-1.7" cy="2.2" rx="1.3" ry="2"/></g></g></g>
+                  <g transform="translate(1048.1 216.8)"><g class="drop" style="--dist:46px; --dd:10.9s; --dl:-9.0s"><g transform="scale(0.81)"><path class="drop-tail" d="M0,-5 Q0.7,-20.2 0,-33.2"/><path class="drop-body" d="M0,-8 C3.7,-2.7 5.5,0.4 5.5,3.4 A5.5 5.5 0 1 1 -5.5 3.4 C-5.5,0.4 -3.7,-2.7 0,-8 Z"/><ellipse class="drop-hl" cx="-1.7" cy="2.2" rx="1.3" ry="2"/></g></g></g>
+                  <g transform="translate(1037.1 244.0)"><g class="drop" style="--dist:29px; --dd:8.5s; --dl:-8.0s"><g transform="scale(0.78)"><path class="drop-tail" d="M0,-5 Q0.7,-19.8 0,-32.8"/><path class="drop-body" d="M0,-8 C3.7,-2.7 5.5,0.4 5.5,3.4 A5.5 5.5 0 1 1 -5.5 3.4 C-5.5,0.4 -3.7,-2.7 0,-8 Z"/><ellipse class="drop-hl" cx="-1.7" cy="2.2" rx="1.3" ry="2"/></g></g></g>
+                  <g transform="translate(643.2 279.9)"><g class="drop" style="--dist:39px; --dd:9.6s; --dl:-1.2s"><g transform="scale(0.91)"><path class="drop-tail" d="M0,-5 Q0.7,-22.1 0,-35.1"/><path class="drop-body" d="M0,-8 C3.7,-2.7 5.5,0.4 5.5,3.4 A5.5 5.5 0 1 1 -5.5 3.4 C-5.5,0.4 -3.7,-2.7 0,-8 Z"/><ellipse class="drop-hl" cx="-1.7" cy="2.2" rx="1.3" ry="2"/></g></g></g>
+                  <g transform="translate(148.6 475.5)"><g class="drop" style="--dist:41px; --dd:9.2s; --dl:-2.0s"><g transform="scale(0.95)"><path class="drop-tail" d="M0,-5 Q0.7,-23.0 0,-36.0"/><path class="drop-body" d="M0,-8 C3.7,-2.7 5.5,0.4 5.5,3.4 A5.5 5.5 0 1 1 -5.5 3.4 C-5.5,0.4 -3.7,-2.7 0,-8 Z"/><ellipse class="drop-hl" cx="-1.7" cy="2.2" rx="1.3" ry="2"/></g></g></g>
+                  <g transform="translate(190.3 294.8)"><g class="drop" style="--dist:46px; --dd:8.5s; --dl:-0.7s"><g transform="scale(0.72)"><path class="drop-tail" d="M0,-5 Q0.7,-18.7 0,-31.7"/><path class="drop-body" d="M0,-8 C3.7,-2.7 5.5,0.4 5.5,3.4 A5.5 5.5 0 1 1 -5.5 3.4 C-5.5,0.4 -3.7,-2.7 0,-8 Z"/><ellipse class="drop-hl" cx="-1.7" cy="2.2" rx="1.3" ry="2"/></g></g></g>
+                  <g transform="translate(643.8 158.9)"><g class="drop" style="--dist:38px; --dd:10.1s; --dl:-7.2s"><g transform="scale(0.96)"><path class="drop-tail" d="M0,-5 Q0.7,-23.1 0,-36.1"/><path class="drop-body" d="M0,-8 C3.7,-2.7 5.5,0.4 5.5,3.4 A5.5 5.5 0 1 1 -5.5 3.4 C-5.5,0.4 -3.7,-2.7 0,-8 Z"/><ellipse class="drop-hl" cx="-1.7" cy="2.2" rx="1.3" ry="2"/></g></g></g>
+                  <g transform="translate(60.4 122.1)"><g class="drop" style="--dist:38px; --dd:11.2s; --dl:-9.2s"><g transform="scale(0.76)"><path class="drop-tail" d="M0,-5 Q0.7,-19.3 0,-32.3"/><path class="drop-body" d="M0,-8 C3.7,-2.7 5.5,0.4 5.5,3.4 A5.5 5.5 0 1 1 -5.5 3.4 C-5.5,0.4 -3.7,-2.7 0,-8 Z"/><ellipse class="drop-hl" cx="-1.7" cy="2.2" rx="1.3" ry="2"/></g></g></g>
+                  <g transform="translate(183.9 136.0)"><g class="drop" style="--dist:25px; --dd:9.2s; --dl:-7.6s"><g transform="scale(0.95)"><path class="drop-tail" d="M0,-5 Q0.7,-23.0 0,-36.0"/><path class="drop-body" d="M0,-8 C3.7,-2.7 5.5,0.4 5.5,3.4 A5.5 5.5 0 1 1 -5.5 3.4 C-5.5,0.4 -3.7,-2.7 0,-8 Z"/><ellipse class="drop-hl" cx="-1.7" cy="2.2" rx="1.3" ry="2"/></g></g></g>
+                  <g transform="translate(288.8 428.7)"><g class="drop" style="--dist:27px; --dd:10.2s; --dl:-1.8s"><g transform="scale(0.90)"><path class="drop-tail" d="M0,-5 Q0.7,-21.9 0,-34.9"/><path class="drop-body" d="M0,-8 C3.7,-2.7 5.5,0.4 5.5,3.4 A5.5 5.5 0 1 1 -5.5 3.4 C-5.5,0.4 -3.7,-2.7 0,-8 Z"/><ellipse class="drop-hl" cx="-1.7" cy="2.2" rx="1.3" ry="2"/></g></g></g>
+                  <g transform="translate(832.7 497.3)"><g class="drop" style="--dist:28px; --dd:11.0s; --dl:-8.1s"><g transform="scale(0.96)"><path class="drop-tail" d="M0,-5 Q0.7,-23.2 0,-36.2"/><path class="drop-body" d="M0,-8 C3.7,-2.7 5.5,0.4 5.5,3.4 A5.5 5.5 0 1 1 -5.5 3.4 C-5.5,0.4 -3.7,-2.7 0,-8 Z"/><ellipse class="drop-hl" cx="-1.7" cy="2.2" rx="1.3" ry="2"/></g></g></g>
+                  <g transform="translate(40.0 197.3)"><g class="drop" style="--dist:37px; --dd:10.3s; --dl:-4.3s"><g transform="scale(0.97)"><path class="drop-tail" d="M0,-5 Q0.7,-23.3 0,-36.3"/><path class="drop-body" d="M0,-8 C3.7,-2.7 5.5,0.4 5.5,3.4 A5.5 5.5 0 1 1 -5.5 3.4 C-5.5,0.4 -3.7,-2.7 0,-8 Z"/><ellipse class="drop-hl" cx="-1.7" cy="2.2" rx="1.3" ry="2"/></g></g></g>
+                </g>
+                <g class="rain-beads">
+                  <ellipse class="bead-body bead" cx="266.6" cy="527.5" rx="3.1" ry="3.7" style="--bd:5.5s; --bl:-5.1s"/>
+                  <ellipse class="bead-body bead" cx="487.5" cy="330.9" rx="2.5" ry="2.8" style="--bd:7.8s; --bl:-6.6s"/>
+                  <ellipse class="bead-body bead" cx="452.2" cy="488.9" rx="2.9" ry="3.6" style="--bd:8.3s; --bl:-2.1s"/>
+                  <ellipse class="bead-body bead" cx="707.2" cy="230.9" rx="2.8" ry="2.8" style="--bd:8.8s; --bl:-0.2s"/>
+                  <ellipse class="bead-body bead" cx="261.7" cy="200.2" rx="3.1" ry="3.6" style="--bd:6.8s; --bl:-3.5s"/>
+                  <ellipse class="bead-body bead" cx="221.6" cy="357.2" rx="2.7" ry="2.7" style="--bd:5.2s; --bl:-3.7s"/>
+                  <ellipse class="bead-body bead" cx="341.7" cy="458.1" rx="2.5" ry="2.9" style="--bd:5.8s; --bl:-0.3s"/>
+                  <ellipse class="bead-body bead" cx="460.0" cy="249.6" rx="2.5" ry="2.6" style="--bd:5.3s; --bl:-4.9s"/>
+                  <ellipse class="bead-body bead" cx="485.4" cy="483.6" rx="2.0" ry="2.4" style="--bd:8.6s; --bl:-6.7s"/>
+                  <ellipse class="bead-body bead" cx="607.0" cy="148.0" rx="3.4" ry="3.8" style="--bd:6.2s; --bl:-5.1s"/>
+                  <ellipse class="bead-body bead" cx="603.6" cy="222.6" rx="3.1" ry="3.1" style="--bd:6.0s; --bl:-0.7s"/>
+                  <ellipse class="bead-body bead" cx="71.3" cy="131.5" rx="2.4" ry="2.9" style="--bd:7.2s; --bl:-3.5s"/>
+                  <ellipse class="bead-body bead" cx="265.0" cy="460.5" rx="1.9" ry="2.2" style="--bd:7.8s; --bl:-4.0s"/>
+                  <ellipse class="bead-body bead" cx="260.0" cy="471.1" rx="3.3" ry="3.7" style="--bd:7.9s; --bl:-5.5s"/>
+                  <ellipse class="bead-body bead" cx="36.4" cy="184.0" rx="3.2" ry="3.8" style="--bd:5.8s; --bl:-2.7s"/>
+                  <ellipse class="bead-body bead" cx="965.2" cy="494.1" rx="3.1" ry="3.7" style="--bd:6.6s; --bl:-6.4s"/>
+                  <ellipse class="bead-body bead" cx="556.5" cy="486.4" rx="3.1" ry="3.4" style="--bd:5.6s; --bl:-3.9s"/>
+                  <ellipse class="bead-body bead" cx="413.3" cy="466.4" rx="3.4" ry="4.1" style="--bd:7.0s; --bl:-0.6s"/>
+                  <ellipse class="bead-body bead" cx="40.2" cy="447.2" rx="2.8" ry="2.9" style="--bd:6.3s; --bl:-1.6s"/>
+                  <ellipse class="bead-body bead" cx="295.3" cy="407.5" rx="3.1" ry="3.7" style="--bd:8.7s; --bl:-3.7s"/>
+                  <ellipse class="bead-body bead" cx="614.3" cy="353.5" rx="3.2" ry="3.3" style="--bd:6.8s; --bl:-2.9s"/>
+                  <ellipse class="bead-body bead" cx="574.3" cy="414.2" rx="3.4" ry="3.7" style="--bd:6.5s; --bl:-0.9s"/>
+                  <ellipse class="bead-body bead" cx="359.3" cy="381.6" rx="2.5" ry="2.9" style="--bd:6.8s; --bl:-6.4s"/>
+                  <ellipse class="bead-body bead" cx="41.6" cy="380.8" rx="2.1" ry="2.3" style="--bd:7.1s; --bl:-4.4s"/>
+                  <ellipse class="bead-body bead" cx="733.4" cy="379.9" rx="2.2" ry="2.4" style="--bd:7.8s; --bl:-6.2s"/>
+                  <ellipse class="bead-body bead" cx="189.0" cy="456.8" rx="2.1" ry="2.5" style="--bd:6.1s; --bl:-5.1s"/>
+                  <ellipse class="bead-body bead" cx="701.5" cy="220.5" rx="2.3" ry="2.4" style="--bd:5.7s; --bl:-2.2s"/>
+                  <ellipse class="bead-body bead" cx="824.2" cy="423.7" rx="3.2" ry="3.7" style="--bd:8.1s; --bl:-2.7s"/>
+                  <ellipse class="bead-body bead" cx="867.9" cy="405.7" rx="2.7" ry="2.9" style="--bd:7.9s; --bl:-4.7s"/>
+                  <ellipse class="bead-body bead" cx="313.8" cy="410.2" rx="2.1" ry="2.3" style="--bd:8.4s; --bl:-4.3s"/>
+                </g>
+              </g>
+            </svg>
+          </div>
+          <!-- RAIN-FX-WIDE-END -->
 
           <!-- 테라스: 도로 위 두들 자동차 + 인도 위 걷는 사람들 -->
           <div class="street-layer" id="streetLayer" aria-hidden="true">
@@ -1565,13 +1763,16 @@ img{-webkit-user-drag:none; user-select:none;}
     {id:'herbtea',    name:'허브티',           tint:'#f7e9b8', hot:true,  img:'assets/drink-herbtea.webp'}
   ];
   var SIZES = [
-    {id:'30',  name:'스몰',       time:'30분',   minutes:30},
-    {id:'45',  name:'미디움',     time:'45분',   minutes:45},
-    {id:'60',  name:'라지',       time:'60분',   minutes:60},
-    {id:'inf', name:'언리미티드', time:'무제한', minutes:0}
+    // v12: 참고본처럼 영문 소문자 라벨(small/medium/large/unlimited) + 집중 시간 + 사진 높이(px, 모바일 기준)
+    {id:'30',  label:'small',     name:'스몰',       time:'30분',   minutes:30, h:178},
+    {id:'45',  label:'medium',    name:'미디움',     time:'45분',   minutes:45, h:226},
+    {id:'60',  label:'large',     name:'라지',       time:'60분',   minutes:60, h:274},
+    {id:'inf', label:'unlimited', name:'언리미티드', time:'무제한', minutes:0,  h:322}
   ];
   var BG_LIST = ['clean','cafe','terrace','library','rainy'];
   var BG_FILE = {clean:'assets/bg-clean.webp', cafe:'assets/bg-cafe.webp', terrace:'assets/bg-terrace.webp', library:'assets/bg-library.webp', rainy:'assets/bg-rainy.webp'};
+  // v12: 데스크톱(>=760px)에서는 진짜 16:9 와이드 원화(1600×900)를 쓴다 — 모바일은 기존 세로 원화 그대로
+  var BG_FILE_WIDE = {clean:'assets/bg-clean-wide.webp', cafe:'assets/bg-cafe-wide.webp', terrace:'assets/bg-terrace-wide.webp', library:'assets/bg-library-wide.webp', rainy:'assets/bg-rainy-wide.webp'};
   var KEY_NICK = 'doodle:profile:nickname';
   var KEY_GOAL = 'doodle:draft:goal';
   var KEY_BG = 'doodle:pref:bg';
@@ -1717,7 +1918,7 @@ img{-webkit-user-drag:none; user-select:none;}
     if(e.key==='Enter' || e.key===' '){ e.preventDefault(); enterCafe(); }
   });
 
-  /* ---------- 2. 메뉴 ---------- */
+  /* ---------- 2. 메뉴 (v12: 참고본 — 큰 메뉴판 + 분홍 동그라미·'이거!' 배지) ---------- */
   function buildMenu(){
     var grid = $('menuGrid');
     DRINKS.forEach(function(d){
@@ -1725,13 +1926,11 @@ img{-webkit-user-drag:none; user-select:none;}
       b.type = 'button';
       b.className = 'drink-card';
       b.dataset.drink = d.id;
-      b.style.setProperty('--tint', d.tint);
       b.setAttribute('aria-label', d.name + ' 선택');
       b.setAttribute('aria-pressed', 'false');
       b.innerHTML =
-        '<span class="drink-check" aria-hidden="true"><svg><use href="#i-check"/></svg></span>' +
-        '<img src="' + d.img + '" alt="' + d.name + '" draggable="false">' +
-        '<span class="drink-name">' + d.name + '</span>';
+        '<img src="' + d.img + '" alt="' + d.name + ' 사진" draggable="false">' +
+        '<span class="dn">' + d.name + '</span>';
       b.addEventListener('click', function(){
         if(state.drinkId !== d.id){ state.drinkId = d.id; state.sizeId = DEFAULT_SIZE; }
         updateMenuSelection();
@@ -1743,7 +1942,6 @@ img{-webkit-user-drag:none; user-select:none;}
     var cards = document.querySelectorAll('.drink-card');
     for(var i=0;i<cards.length;i++){
       var on = cards[i].dataset.drink === state.drinkId;
-      cards[i].classList.toggle('selected', on);
       cards[i].setAttribute('aria-pressed', on ? 'true' : 'false');
     }
     $('btnMenuNext').disabled = !state.drinkId;
@@ -1756,7 +1954,7 @@ img{-webkit-user-drag:none; user-select:none;}
     showScreen('size');
   });
 
-  /* ---------- 3. 사이즈 ---------- */
+  /* ---------- 3. 사이즈 (v12: 참고본 — 사진 높이가 선택에 따라 커지고, 고른 행은 분홍) ---------- */
   function buildSizes(){
     var list = $('sizeList');
     SIZES.forEach(function(s){
@@ -1765,10 +1963,10 @@ img{-webkit-user-drag:none; user-select:none;}
       b.className = 'size-row';
       b.dataset.size = s.id;
       b.setAttribute('aria-pressed', 'false');
+      b.setAttribute('aria-label', s.label + ' 사이즈, ' + (s.minutes ? s.minutes + '분 집중' : '무제한 집중'));
       b.innerHTML =
-        '<span class="sz-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 12.5 L10 18 L19.5 6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' +
-        '<span class="sz-name">' + s.name + '</span>' +
-        '<span class="sz-time">' + s.time + '</span>';
+        '<span class="sz-name">' + s.label + '</span>' +
+        '<span class="sz-time">' + (s.minutes ? '<b>' + s.minutes + '분</b>' : '<b>무제한</b>') + '</span>';
       b.addEventListener('click', function(){
         state.sizeId = s.id;
         updateSizeSelection();
@@ -1776,12 +1974,17 @@ img{-webkit-user-drag:none; user-select:none;}
       list.appendChild(b);
     });
   }
+  // 데스크톱(2컬럼)에서는 사진을 1.5배 키워 보여 준다 — 참고본의 높이 비율(178/226/274/322)을 그대로 유지
+  function applySizePhotoHeight(){
+    var img = $('sizeDrinkImg'), s = sizeById(state.sizeId) || SIZES[0];
+    if(!img) return;
+    img.style.height = Math.round(s.h * (DESKTOP_MQ.matches ? 1.5 : 1)) + 'px';
+  }
   function renderSizeScreen(){
     var d = drinkById(state.drinkId);
     if(d){
       $('sizeDrinkImg').src = d.img;
-      $('sizeDrinkImg').alt = d.name;
-      $('sizePhoto').style.setProperty('--tint', d.tint);
+      $('sizeDrinkImg').alt = d.name + ' 사진';
     }
     updateSizeSelection();
   }
@@ -1789,21 +1992,25 @@ img{-webkit-user-drag:none; user-select:none;}
     var rows = document.querySelectorAll('.size-row');
     for(var i=0;i<rows.length;i++){
       var on = rows[i].dataset.size === state.sizeId;
-      rows[i].classList.toggle('selected', on);
       rows[i].setAttribute('aria-pressed', on ? 'true' : 'false');
     }
     $('sizePhoto').setAttribute('data-size', state.sizeId || DEFAULT_SIZE);
+    applySizePhotoHeight();
     $('btnSizeNext').disabled = !(state.drinkId && state.sizeId);
   }
   $('btnSizeNext').addEventListener('click', function(){
     if(!state.drinkId || !state.sizeId) return;
-    state.orderNo = String(Math.floor(Math.random()*9000) + 1000);
     state.orderTime = new Date();
+    state.orderNo = orderNumberNow(state.orderTime);   // v12: 주문 시각 기반 주문번호 #HHMM
     showScreen('receipt');
   });
 
-  /* ---------- 4. 영수증 ---------- */
+  /* ---------- 4. 영수증 (v12: 참고본 — cafe pomodoro / ORDER / 닉네임 / 합계) ---------- */
   function pad2(n){ return (n<10?'0':'') + n; }
+  function orderNumberNow(d){
+    d = d || new Date();
+    return pad2(d.getHours()) + pad2(d.getMinutes());
+  }
   function fmtOrderTime(d){
     return d.getFullYear() + '.' + pad2(d.getMonth()+1) + '.' + pad2(d.getDate()) +
       ' (' + DOW[d.getDay()] + ') ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
@@ -1830,10 +2037,15 @@ img{-webkit-user-drag:none; user-select:none;}
   function renderReceipt(){
     var d = drinkById(state.drinkId), s = sizeById(state.sizeId);
     if(!d || !s || !state.orderNo) return;
-    $('rcNo').textContent = 'No. ' + state.orderNo;
-    $('rcTime').textContent = fmtOrderTime(state.orderTime || new Date());
-    $('rcDrink').textContent = d.name;
-    $('rcSize').textContent = s.minutes ? (s.time + ' 집중') : '무제한 집중';
+    var t = s.minutes ? (s.minutes + '분') : '무제한';
+    $('receiptDrinkArt').innerHTML = '<img src="' + d.img + '" alt="" draggable="false">';
+    $('receiptDrinkName').textContent = d.name;
+    $('receiptSize').textContent = s.label;
+    $('receiptTime').textContent = t;
+    $('totalDrink').textContent = d.name;
+    $('totalSize').textContent = s.label;
+    $('totalTime').textContent = t;
+    $('totalOrderNo').textContent = '#' + state.orderNo;
     var nick = $('rcNick');
     nick.value = state.nickname;
     var now = state.orderTime || new Date();
@@ -1896,20 +2108,21 @@ img{-webkit-user-drag:none; user-select:none;}
   var session = null;
   var tickTimer = null;
 
-  /* 무대 좌표계: 배경 그림(900×1200)을 object-fit:cover(아래 맞춤)처럼 채우고,
-     그 이미지 영역(#scene)을 오버레이들의 기준으로 삼는다.
-     v11: 데스크톱(>=760px)에서는 풀스크린 무대에 원화를 "세로에 맞춰(contain)" 가운데 놓고,
-     원화 바깥 좌우 여백(--side-l/r)·위쪽 여백(--scene-top)·나무 테이블 높이(--table-h)를 CSS 변수로 준다. */
+  /* 무대 좌표계: 배경 그림을 object-fit:cover(아래 맞춤)처럼 채우고, 그 이미지 영역(#scene)을 오버레이들의 기준으로 삼는다.
+     · 모바일(<760px): 기존 세로 원화(900×1200) cover — v10 그대로.
+     · 데스크톱(>=760px, v12): 진짜 16:9 와이드 원화(1600×900) cover — 창을 가로로 꽉 채우고(넘치면 좌우/위를 잘라냄)
+       #scene = 와이드 원화가 그려지는 영역. 그 위 오버레이(음료·빗줄기·차·보행자·나무 테이블)는 모두 이 영역의 % 좌표다. */
   var DESKTOP_MQ = window.matchMedia ? window.matchMedia('(min-width: 760px)') : { matches: false };
+  var WIDE_W = 1600, WIDE_H = 900;   // 와이드 원화(bg-*-wide.webp)의 가로세로 비 (16:9)
   function layoutScene(){
     var st = $('stage'); if(!st) return;
     var w = st.clientWidth, h = st.clientHeight;
     if(!w || !h) return;
     var sc = $('scene');
     if(DESKTOP_MQ.matches){
-      var sd = Math.min(h / 1200, w / 900);
-      var dw = 900 * sd, dh = 1200 * sd;
-      var dl = (w - dw) / 2, dt = h - dh;
+      var sw = Math.max(w / WIDE_W, h / WIDE_H);
+      var dw = WIDE_W * sw, dh = WIDE_H * sw;
+      var dl = (w - dw) / 2, dt = h - dh;   // 아래 맞춤(center bottom) — 테이블·바닥이 항상 화면 아래에 붙는다
       sc.style.width = dw + 'px';
       sc.style.height = dh + 'px';
       sc.style.left = dl + 'px';
@@ -1917,7 +2130,7 @@ img{-webkit-user-drag:none; user-select:none;}
       st.style.setProperty('--side-l', dl + 'px');
       st.style.setProperty('--side-r', (w - dw - dl) + 'px');
       st.style.setProperty('--scene-top', dt + 'px');
-      st.style.setProperty('--table-h', (dh * (1200 - 835) / 1200) + 'px');
+      st.style.removeProperty('--table-h');
       st.setAttribute('data-layout', 'wide');
     } else {
       var s = Math.max(w / 900, h / 1200);
@@ -1933,46 +2146,45 @@ img{-webkit-user-drag:none; user-select:none;}
     }
   }
   window.addEventListener('resize', function(){ layoutScene(); });
-  if(DESKTOP_MQ.addEventListener){ DESKTOP_MQ.addEventListener('change', function(){ layoutScene(); }); }
+  if(DESKTOP_MQ.addEventListener){ DESKTOP_MQ.addEventListener('change', function(){ layoutScene(); applySizePhotoHeight(); refreshBgSource(); }); }
   if(window.ResizeObserver){ new ResizeObserver(function(){ layoutScene(); }).observe($('stage')); }
 
-  /* 배경 크로스페이드: 레이어 두 장 (원화 레이어 + 데스크톱 좌우 확장 앰비언트 레이어를 같은 순서로 교차) */
+  /* 배경 크로스페이드: 레이어 두 장(bgA/bgB)만 교차한다 — 블러 앰비언트 레이어 없음.
+     파일은 데스크톱이면 와이드 원화(bg-*-wide.webp), 모바일이면 세로 원화(bg-*.webp). */
   var bgLayers = [$('bgA'), $('bgB')];
-  var ambLayers = [$('ambA'), $('ambB')];
   var bgTop = 0, bgLoaded = null, bgClearTimer = null;
+  function bgFile(bg){ return (DESKTOP_MQ.matches && BG_FILE_WIDE[bg]) ? BG_FILE_WIDE[bg] : BG_FILE[bg]; }
 
   function paintBg(bg, animate){
     if(bgLoaded === bg) return;
     var ni = 1 - bgTop, pi = bgTop;
     var next = bgLayers[ni], prev = bgLayers[pi];
-    var nextAmb = ambLayers[ni], prevAmb = ambLayers[pi];
-    next.src = BG_FILE[bg];
-    nextAmb.style.backgroundImage = 'url("' + BG_FILE[bg] + '")';
+    next.src = bgFile(bg);
     next.style.zIndex = '3';
-    nextAmb.style.zIndex = '2';
     if(!animate || !bgLoaded){
       next.style.transition = 'none'; next.style.opacity = '0'; void next.offsetWidth;
       next.style.opacity = '1';
-      nextAmb.style.transition = 'none'; nextAmb.style.opacity = '0'; void nextAmb.offsetWidth;
-      nextAmb.style.opacity = '1';
       prev.style.transition = 'none'; prev.style.opacity = '0'; prev.style.zIndex = '2';
-      prevAmb.style.transition = 'none'; prevAmb.style.opacity = '0'; prevAmb.style.zIndex = '1';
     } else {
       next.style.transition = 'none'; next.style.opacity = '0'; void next.offsetWidth;
       next.style.transition = 'opacity .34s ease'; next.style.opacity = '1';
-      nextAmb.style.transition = 'none'; nextAmb.style.opacity = '0'; void nextAmb.offsetWidth;
-      nextAmb.style.transition = 'opacity .34s ease'; nextAmb.style.opacity = '1';
       prev.style.zIndex = '2';
-      prevAmb.style.zIndex = '1';
       clearTimeout(bgClearTimer);
-      var prevRef = prev, prevAmbRef = prevAmb;
+      var prevRef = prev;
       bgClearTimer = setTimeout(function(){
         if(prevRef !== bgLayers[bgTop]){ prevRef.style.transition = 'none'; prevRef.style.opacity = '0'; }
-        if(prevAmbRef !== ambLayers[bgTop]){ prevAmbRef.style.transition = 'none'; prevAmbRef.style.opacity = '0'; }
       }, 360);
     }
     bgTop = 1 - bgTop;
     bgLoaded = bg;
+  }
+  // 모바일↔데스크톱 폭이 바뀌면(같은 배경 id라도 파일이 다르므로) 다시 그린다
+  function refreshBgSource(){
+    bgLoaded = null;
+    var a = bgLayers[0], b = bgLayers[1];
+    [a, b].forEach(function(el){ el.style.transition = 'none'; el.style.opacity = '0'; });
+    paintBg(state.bg, false);
+    $('stage').setAttribute('data-bg', state.bg);
   }
   function setBackground(bg, save, animate){
     if(BG_LIST.indexOf(bg) < 0) bg = 'clean';
@@ -2437,8 +2649,8 @@ img{-webkit-user-drag:none; user-select:none;}
   applyVolumeUI();
   setBackground(state.bg, false, false);
   layoutScene();
-  // 배경 그림 미리 받아 두기
-  BG_LIST.forEach(function(k){ var im = new Image(); im.src = BG_FILE[k]; });
+  // 배경 그림 미리 받아 두기 (세로 원화 + v12 와이드 원화)
+  BG_LIST.forEach(function(k){ var im = new Image(); im.src = BG_FILE[k]; var imw = new Image(); imw.src = BG_FILE_WIDE[k]; });
 })();
 </script>
 </body>
