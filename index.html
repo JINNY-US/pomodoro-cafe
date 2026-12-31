@@ -273,14 +273,16 @@ img{-webkit-user-drag:none; user-select:none;}
 .drink-card[aria-pressed="true"] .dn{box-shadow:inset 0 -8px 0 rgba(247,168,184,.65);}
 /* v13: 선택 시 배지 없이 분홍 동그라미·밑줄만 남긴다 */
 
-/* 3. 사이즈(v13): 위에 큰 음료 사진(선택하면 커짐) + 아래 사이즈 목록(선택 시 분홍) — 세로 1컬럼 */
-.size-layout{display:flex; flex-direction:column; flex:1 1 auto; min-height:0; width:100%; align-items:center;}
+/* 3. 사이즈(v14): 위에 음료 사진(선택하면 조금씩 커짐) + 바로 아래 사이즈 목록(선택 시 분홍) — 세로 1컬럼
+   v14: 사진 높이 차이를 줄이고(155/176/197/218, 단계 21px) 무대 높이를 최대 크기(218px)에 딱 맞춰 고정,
+   남는 세로 공간은 위아래 균형 있게 나눠 사이즈 목록이 화면 위쪽에 오도록 한다. */
+.size-layout{display:flex; flex-direction:column; flex:1 1 auto; width:100%; align-items:center; justify-content:center;}
 .size-stage{
-  width:100%; flex:1 1 0; min-height:clamp(120px, 26vh, 332px);
+  width:100%; flex:none; height:218px;
   display:flex; align-items:flex-end; justify-content:center;
 }
 .size-stage img{
-  display:block; width:auto; height:178px; max-height:100%; max-width:88vw; object-fit:contain;
+  display:block; width:auto; height:218px; max-height:100%; max-width:88vw; object-fit:contain;
   filter:drop-shadow(0 3px 0 rgba(34,32,29,.14));
   transition:height .38s ease;
 }
@@ -386,32 +388,18 @@ img{-webkit-user-drag:none; user-select:none;}
     radial-gradient(80% 40% at 100% 100%, rgba(207,233,216,.8), transparent 60%),
     var(--paper);
 }
-.focus-col{display:flex; flex-direction:column; height:100dvh; min-height:0; width:100%; margin:0 auto;}
+.focus-col{position:relative; display:flex; flex-direction:column; height:100dvh; min-height:0; width:100%; margin:0 auto;}
 .stage{position:relative; flex:1; min-height:0; overflow:hidden; background:#efe6d2; touch-action:pan-y;}
+/* v14: 푸터 띠 없이 배경 위에 떠 있는 플로팅 볼륨 조절 — 음소거 아이콘 + 슬라이더 + %만, 감싸는 박스·배경 없음.
+   .focus-bar는 흐름에서 빠져 있어 배경(.stage)이 화면 끝(100dvh)까지 꽉 찬다. */
 .focus-bar{
-  flex:none; background:var(--cream); border-top:3px solid var(--ink);
-  padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
-  display:flex; flex-direction:column; gap:8px; z-index:12;
+  position:absolute; left:50%; bottom:calc(12px + env(safe-area-inset-bottom)); transform:translateX(-50%);
+  z-index:14; width:min(560px, calc(100% - 24px)); padding:0; margin:0;
+  background:transparent; border:0; box-shadow:none;
+  display:flex; align-items:center; justify-content:center; pointer-events:none;
 }
-/* v7: ASMR 다중 토글 믹서 (타자·책·필기·빗소리·재즈 — 여러 개 동시에 켜기) */
-.mixer{display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:5px;}
-.mix-btn{
-  position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
-  min-height:52px; padding:5px 1px 4px; border:2.5px solid var(--ink); border-radius:13px;
-  background:var(--cream); box-shadow:2.5px 2.5px 0 var(--ink); color:var(--ink);
-  font-family:var(--f-title); font-size:11.5px; line-height:1; cursor:pointer; touch-action:manipulation;
-  transition:transform .07s ease, box-shadow .07s ease, background .15s ease;
-}
-.mix-ic{width:21px; height:21px; display:block;}
-.mix-btn:active{transform:translate(2px,2px); box-shadow:1px 1px 0 var(--ink);}
-.mix-btn[aria-pressed="true"]{
-  background:var(--tint, var(--butter)); box-shadow:1.5px 1.5px 0 var(--ink); transform:translate(1px,1px);
-}
-.mix-btn[aria-pressed="true"]::after{
-  content:""; position:absolute; top:5px; right:6px; width:8px; height:8px; border-radius:50%;
-  background:var(--accent); border:1.5px solid var(--ink);
-}
-.vol-row{display:flex; align-items:center; gap:10px;}
+.focus-bar .vol-row{pointer-events:auto;}
+.vol-row{display:flex; align-items:center; gap:10px; width:100%; max-width:560px; margin:0 auto;}
 
 /* 배경 그림 + 무대 좌표계: JS가 이미지(900×1200) 비율 그대로 #scene 크기를 잡아 준다 */
 .scene{position:absolute; left:0; top:0; width:100%; height:100%; z-index:2;}
@@ -718,8 +706,10 @@ img{-webkit-user-drag:none; user-select:none;}
   box-shadow:2px 2px 0 var(--ink); cursor:pointer;
 }
 .vol-pct{
-  flex:none; min-width:50px; text-align:right; font-family:var(--f-mono); font-weight:700;
-  font-size:16px; letter-spacing:.01em; color:var(--ink);
+  flex:none; min-width:52px; text-align:center; font-family:var(--f-mono); font-weight:700;
+  font-size:15px; line-height:1; letter-spacing:.01em; color:var(--ink);
+  background:#fffdf6; border:2.5px solid var(--ink); border-radius:10px;
+  padding:7px 6px; box-shadow:2.5px 2.5px 0 var(--ink);
 }
 
 /* 확인 모달 (음료 새로 주문) */
@@ -831,12 +821,13 @@ img{-webkit-user-drag:none; user-select:none;}
   .screen-foot{padding:10px 20px calc(14px + env(safe-area-inset-bottom)); gap:18px; max-width:620px;}
   .pbtn.primary, .pbtn.prev{font-size:27px; max-width:280px; min-height:58px; padding:8px 20px 11px;}
 
-  /* 3. 사이즈(v13) — 위: 큰 음료 사진 / 아래: 사이즈 4개 (세로 1컬럼, 선택하면 사진 크기·분홍 행이 바뀐다) */
+  /* 3. 사이즈(v14) — 위: 음료 사진 / 아래: 사이즈 4개 (세로 1컬럼, 선택하면 사진 크기·분홍 행이 바뀐다)
+     데스크톱은 모바일 높이의 1.15배(최대 251px)로 상한을 낮춰 사진이 화면을 잡아먹지 않게 한다. */
   .size-layout{
-    display:flex; flex-direction:column; align-items:center; justify-content:flex-start;
-    flex:1 1 auto; min-height:0; width:100%; max-width:640px; margin:0 auto;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    flex:1 1 auto; width:100%; max-width:640px; margin:0 auto;
   }
-  .size-stage{width:100%; flex:1 1 0; min-height:0; height:auto;}
+  .size-stage{width:100%; flex:none; height:251px;}
   .size-stage img{max-height:100%; max-width:100%;}
   .size-list{width:min(560px, 100%); margin-top:10px; gap:10px; flex:none;}
   .size-row{min-height:60px; padding:10px 24px;}
@@ -925,16 +916,9 @@ img{-webkit-user-drag:none; user-select:none;}
   }
   .drink-wrap img.drink{max-width:none;}
 
-  /* 하단 컨트롤 바: 한 줄 도크 (max-width 중앙 정렬) */
-  .focus-bar{
-    flex-direction:row; align-items:center; justify-content:center; gap:clamp(14px, 1.5vw, 26px);
-    margin:0; border:0; border-top:3.5px solid var(--ink); border-radius:0; box-shadow:none;
-    padding:10px clamp(14px, 2.4vw, 40px) calc(10px + env(safe-area-inset-bottom));
-  }
-  .mixer{flex:0 1 520px; gap:8px;}
-  .mix-btn{min-height:54px; font-size:12.5px; border-radius:15px;}
-  .mix-ic{width:23px; height:23px;}
-  .vol-row{flex:0 1 340px; gap:12px;}
+  /* 하단 플로팅 볼륨 컨트롤 (푸터 없음 — 배경 위에 떠 있는 한 줄) */
+  .focus-bar{bottom:calc(16px + env(safe-area-inset-bottom)); width:min(600px, calc(100% - 40px));}
+  .vol-row{flex:0 1 440px; gap:12px;}
   .vol-btn{width:52px; height:52px;}
   .vol-btn svg{width:27px; height:27px;}
   .vol-track{height:50px;}
@@ -956,9 +940,7 @@ img{-webkit-user-drag:none; user-select:none;}
   .size-row .sz-time{font-size:20px;}
   .receipt{width:min(100%, 480px); padding:26px 32px 24px;}
   .postit-card{width:min(100%, 590px);}
-  .mixer{flex-basis:560px;}
-  .vol-row{flex-basis:360px;}
-  .mix-btn{min-height:58px; font-size:13.5px;}
+  .vol-row{flex-basis:500px;}
 }
 
 /* 아주 큰 모니터(1500px+): 보드·글씨를 한 단계 더 크게 */
@@ -1693,25 +1675,8 @@ img{-webkit-user-drag:none; user-select:none;}
         </div>
       </div>
 
-      <!-- 하단 바: ASMR 다중 믹서 + 볼륨 조절 -->
+      <!-- 하단 바(v14): 볼륨 조절만 — 소리는 배경마다 자동으로 지정된다 -->
       <div class="focus-bar">
-        <div class="mixer" id="mixer" role="group" aria-label="ASMR 소리 고르기 (여러 개 같이 켜기)">
-          <button class="mix-btn" type="button" data-sound="typing" aria-pressed="false" style="--tint:#ffe6a3" aria-label="타자 소리">
-            <svg class="mix-ic" aria-hidden="true"><use href="#i-keyboard"/></svg><span class="mix-label">타자</span>
-          </button>
-          <button class="mix-btn" type="button" data-sound="page" aria-pressed="false" style="--tint:#cfe5f5" aria-label="책 넘기는 소리">
-            <svg class="mix-ic" aria-hidden="true"><use href="#i-book"/></svg><span class="mix-label">책</span>
-          </button>
-          <button class="mix-btn" type="button" data-sound="pen" aria-pressed="false" style="--tint:#ffd3cf" aria-label="필기 소리 (만년필·연필)">
-            <svg class="mix-ic" aria-hidden="true"><use href="#i-pencil"/></svg><span class="mix-label">필기</span>
-          </button>
-          <button class="mix-btn" type="button" data-sound="rain" aria-pressed="false" style="--tint:#ded3f0" aria-label="빗소리">
-            <svg class="mix-ic" aria-hidden="true"><use href="#i-rain"/></svg><span class="mix-label">빗소리</span>
-          </button>
-          <button class="mix-btn" type="button" data-sound="jazz" aria-pressed="false" style="--tint:#cfe9d8" aria-label="재즈 피아노">
-            <svg class="mix-ic" aria-hidden="true"><use href="#i-music"/></svg><span class="mix-label">재즈</span>
-          </button>
-        </div>
         <div class="vol-row">
           <button class="vol-btn" id="btnMute" type="button" aria-pressed="false" aria-label="음소거">
             <svg aria-hidden="true"><use id="volIcon" href="#i-sound-on"/></svg>
@@ -1784,10 +1749,11 @@ img{-webkit-user-drag:none; user-select:none;}
   ];
   var SIZES = [
     // v12: 참고본처럼 영문 소문자 라벨(small/medium/large/unlimited) + 집중 시간 + 사진 높이(px, 모바일 기준)
-    {id:'30',  label:'small',     name:'스몰',       time:'30분',   minutes:30, h:178},
-    {id:'45',  label:'medium',    name:'미디움',     time:'45분',   minutes:45, h:226},
-    {id:'60',  label:'large',     name:'라지',       time:'60분',   minutes:60, h:274},
-    {id:'inf', label:'unlimited', name:'언리미티드', time:'무제한', minutes:0,  h:322}
+    // v14: 사진 높이 차이를 줄인다 — 모바일 155/176/197/218(단계 21px, 총 63px 차이). 데스크톱은 1.15배(최대 251px)
+    {id:'30',  label:'small',     name:'스몰',       time:'30분',   minutes:30, h:155},
+    {id:'45',  label:'medium',    name:'미디움',     time:'45분',   minutes:45, h:176},
+    {id:'60',  label:'large',     name:'라지',       time:'60분',   minutes:60, h:197},
+    {id:'inf', label:'unlimited', name:'언리미티드', time:'무제한', minutes:0,  h:218}
   ];
   var BG_LIST = ['clean','cafe','terrace','library','rainy'];
   var BG_FILE = {clean:'assets/bg-clean.webp', cafe:'assets/bg-cafe.webp', terrace:'assets/bg-terrace.webp', library:'assets/bg-library.webp', rainy:'assets/bg-rainy.webp'};
@@ -1798,9 +1764,16 @@ img{-webkit-user-drag:none; user-select:none;}
   var KEY_BG = 'doodle:pref:bg';
   var KEY_BG_VER = 'doodle:pref:bg-v2';
   var KEY_VOL = 'doodle:pref:volume';
-  var KEY_SOUNDS = 'doodle:pref:sounds';     // 켜 둔 ASMR 믹서 조합(JSON 배열)
   var DEFAULT_VOL = 50;
-  var SOUND_IDS = ['typing','page','pen','rain','jazz'];   // 기존 저장값에 없는 id(예: 삭제된 'fire')는 initialSounds에서 걸러진다
+  // v14: 집중 화면 배경별 자동 소리 — 깔끔=무음 / 카페=타자 / 테라스=재즈 / 도서관=책+필기 / 비 오는 창가=빗소리
+  // (예전 수동 ASMR 믹서와 저장값 doodle:pref:sounds는 더 이상 쓰지 않는다)
+  var BG_SOUNDS = {
+    clean:   [],
+    cafe:    ['typing'],
+    terrace: ['jazz'],
+    library: ['page','pen'],
+    rainy:   ['rain']
+  };
   var KEY_CUPS = 'doodle:cups:';           // 항목(음료)별 누적 잔 수 키
   var DEFAULT_NICK = '손님';
   var DEFAULT_GOAL = '멋지게 살기';
@@ -1853,21 +1826,6 @@ img{-webkit-user-drag:none; user-select:none;}
     return Math.max(0, Math.min(100, n));
   }
 
-  // 저장된 ASMR 믹서 조합(켜 둔 소리 id 배열). 값이 없으면 아무것도 안 켜진 무음.
-  function initialSounds(){
-    var raw = lsGet(KEY_SOUNDS);
-    if(!raw) return [];
-    try{
-      var arr = JSON.parse(raw);
-      if(!Array.isArray(arr)) return [];
-      var out = [];
-      arr.forEach(function(id){
-        if(SOUND_IDS.indexOf(id) >= 0 && out.indexOf(id) < 0) out.push(id);
-      });
-      return out;
-    }catch(e){ return []; }
-  }
-
   var DEFAULT_SIZE = '30';   // 기본 선택은 스몰(30분)
   var state = {
     screen:'entry',
@@ -1878,7 +1836,6 @@ img{-webkit-user-drag:none; user-select:none;}
     bg: initialBg(),
     volume: initialVolume(),
     muted: false,
-    sounds: initialSounds(),
     cups: {}
   };
 
@@ -1994,19 +1951,13 @@ img{-webkit-user-drag:none; user-select:none;}
       list.appendChild(b);
     });
   }
-  // v13: 세로 1컬럼 — 참고본의 높이 비율(178/226/274/322)을 유지하되, 데스크톱에서는
-  // 실제 무대(.size-stage) 높이 안에 다 들어오도록 배율을 맞춰 사진이 목록·버튼을 밀어내지 않게 한다.
+  // v14: 세로 1컬럼 — 사이즈별 사진 높이는 모바일 155/176/197/218(단계 21px), 데스크톱은 1.15배(최대 251px)로
+  // 상한을 낮췄다. 무대(.size-stage) 높이는 최대 크기에 딱 맞춰 고정이라 선택을 바꿔도 목록·버튼이 움직이지 않는다.
+  var SIZE_DESKTOP_SCALE = 1.15;
   function applySizePhotoHeight(){
     var img = $('sizeDrinkImg'), s = sizeById(state.sizeId) || SIZES[0];
     if(!img) return;
-    var k = 1;
-    if(DESKTOP_MQ.matches){
-      var st = $('sizePhoto');
-      var avail = st ? st.clientHeight : 0;
-      var maxH = SIZES[SIZES.length-1].h;
-      k = (avail > 0) ? Math.min(1.5, (avail - 6) / maxH) : 1.3;
-      if(!(k > 0.3)) k = 0.3;
-    }
+    var k = DESKTOP_MQ.matches ? SIZE_DESKTOP_SCALE : 1;
     img.style.height = Math.round(s.h * k) + 'px';
   }
   function renderSizeScreen(){
@@ -2221,6 +2172,7 @@ img{-webkit-user-drag:none; user-select:none;}
     $('stage').setAttribute('data-bg', bg);
     paintBg(bg, animate !== false);
     if(save){ lsSet(KEY_BG, bg); lsSet(KEY_BG_VER, '1'); }
+    Sound.setBg(bg);   // v14: 배경에 지정된 소리로 자동 전환 (집중 중이면 바로 재생/정지)
   }
   function stepBg(dir){
     var i = BG_LIST.indexOf(state.bg); if(i < 0) i = 0;
@@ -2287,7 +2239,7 @@ img{-webkit-user-drag:none; user-select:none;}
     $('miniTime').textContent = unlimited ? '00:00' : fmtClock(durMs / 1000);
     // 완료 오버레이·모달 닫기
     closeDone(); hideReorderModal();
-    // ASMR 믹서: '다음 >' 탭(사용자 제스처) 안에서 켜 둔 소리를 시작한다
+    // v14: '다음 >' 탭(사용자 제스처) 안에서 현재 배경에 지정된 소리를 시작한다
     Sound.enterFocus();
     Sound.setVolume(state.volume);
     applyVolumeUI();
@@ -2442,14 +2394,18 @@ img{-webkit-user-drag:none; user-select:none;}
     showScreen('menu');
   });
 
-  /* ---------- ASMR 믹서 사운드 (실제 녹음 루프 5트랙) ----------
-     · 타자(asmr-typing) · 책(asmr-page) · 필기(asmr-pen) · 빗소리(asmr-rain) · 재즈(bgm-terrace)
-       모두 <audio loop> 로 재생하고, 다중 ON/OFF 조합은 localStorage(doodle:pref:sounds)에 저장한다.
-     · 조합은 배경(깔끔·카페·테라스·도서관·비 오는 창가)을 좌우로 옮겨도 그대로 유지된다.
+  /* ---------- v14: 배경별 자동 사운드 (실제 녹음 루프 5트랙) ----------
+     · 배경마다 소리가 하나로 정해진다 — BG_SOUNDS:
+         clean(깔끔한 배경)=무음 · cafe(카페 내부)=타자 · terrace(테라스)=재즈
+         library(도서관)=책+필기 · rainy(비 오는 창가)=빗소리
+       트랙: 타자(asmr-typing) · 책(asmr-page) · 필기(asmr-pen) · 빗소리(asmr-rain) · 재즈(bgm-terrace), 모두 <audio loop>.
+     · 집중 화면에 들어갈 때(enterFocus)와 좌우 화살표·스와이프로 배경을 바꿀 때(setBg) 현재 배경 기준으로 재생/정지한다.
+       배경 전환은 사용자 제스처(탭) 안에서 일어나므로 그 자리에서 play()를 호출한다. 자동재생이 막히면(NotAllowedError)
+       다음 탭(gestureRetry)에서 다시 시도한다.
+     · 일시정지(pauseAll/resume) · 새로 주문(leaveFocus) · 음소거(setMuted, 볼륨 0)와 연동된다.
      · 볼륨: 0~100 슬라이더(기본 50%) → 각 트랙 volume = (volume/100) × MASTER_SCALE × 트랙별 trim.
        MASTER_SCALE 0.8 로 100%에서도 여유를 두고, 재즈는 v6과 같은 체감(0.45)이 되도록 trim 0.5625.
-     · 사용자가 ASMR 버튼을 탭하는 그 제스처 안에서 play() 를 호출한다. 자동재생이 막히면(NotAllowedError)
-       다음 탭(gestureRetry)에서 다시 시도한다. */
+     · 예전 수동 믹서 버튼과 localStorage(doodle:pref:sounds)는 더 이상 쓰지 않는다. */
   var Sound = (function(){
     var MASTER_SCALE = 0.8;
     var TRACKS = {
@@ -2459,9 +2415,9 @@ img{-webkit-user-drag:none; user-select:none;}
       rain:  {el:'asmrRain',   trim:1.0},
       jazz:  {el:'bgmTerrace', trim:0.5625}
     };
-    var ids = SOUND_IDS.slice();
+    var ids = ['typing','page','pen','rain','jazz'];
     var els = {}, active = {}, blocked = {}, playCount = {}, errLog = [];
-    var volume = 50, muted = false, inFocus = false, paused = false;
+    var volume = 50, muted = false, inFocus = false, paused = false, bg = 'clean';
 
     function clamp(v){ return Math.max(0, Math.min(1, v)); }
     function unit(){ return muted ? 0 : clamp(volume / 100); }
@@ -2496,50 +2452,46 @@ img{-webkit-user-drag:none; user-select:none;}
         }
       }catch(e){ errLog.push(id + ':play-ex'); }
     }
-    function setActive(id, on){
-      if(ids.indexOf(id) < 0) return;
-      var el = ensure(id); if(!el) return;
-      active[id] = !!on;
-      try{ el.volume = targetVol(id); }catch(e){}
-      if(on){
-        if(inFocus && !paused){ tryPlay(id); playCount[id] = (playCount[id] || 0) + 1; }
-      } else {
-        blocked[id] = false;
-        try{ el.pause(); }catch(e){}
-      }
+    function pauseTrack(id){
+      if(!els[id]) return;
+      blocked[id] = false;
+      try{ els[id].pause(); }catch(e){}
     }
-    function restore(list){
-      (list || []).forEach(function(id){
-        if(ids.indexOf(id) < 0) return;
-        var el = ensure(id); if(!el) return;
-        active[id] = true;
-        try{ el.volume = targetVol(id); }catch(e){}
-      });
-    }
-    function playAll(){
+    // 현재 배경에 지정된 트랙만 active로 두고, 이전 배경의 트랙은 정지한다.
+    // 집중 중이 아니거나 일시정지 상태면 상태만 바꾸고 재생은 미룬다.
+    function applyBg(){
+      var want = BG_SOUNDS[bg] || [];
       ids.forEach(function(id){
-        if(!active[id]) return;
-        var el = ensure(id); if(!el) return;
+        var on = want.indexOf(id) >= 0;
+        active[id] = on;
+        var el = ensure(id);
+        if(!el) return;
         try{ el.volume = targetVol(id); }catch(e){}
-        tryPlay(id); playCount[id] = (playCount[id] || 0) + 1;
+        if(!on){
+          pauseTrack(id);
+        } else if(inFocus && !paused){
+          tryPlay(id);
+          playCount[id] = (playCount[id] || 0) + 1;
+        }
       });
     }
-    function pauseAll(){
-      ids.forEach(function(id){ if(els[id]){ try{ els[id].pause(); }catch(e){} } });
+    function setBg(b){
+      bg = BG_LIST.indexOf(b) >= 0 ? b : 'clean';
+      applyBg();
     }
     function enterFocus(){
       inFocus = true; paused = false;
-      playAll();   // '다음 >' 탭(사용자 제스처) 안에서 호출된다
+      applyBg();   // '다음 >' 탭(사용자 제스처) 안에서 호출된다
     }
     function leaveFocus(){
       inFocus = false; paused = false;
-      pauseAll();
+      ids.forEach(pauseTrack);
     }
     function setPaused(p){
       p = !!p; if(paused === p) return;
       paused = p;
-      if(paused) pauseAll();
-      else if(inFocus) playAll();   // 화장실 간판 탭(제스처) 안에서 호출된다
+      if(paused) ids.forEach(pauseTrack);
+      else if(inFocus) applyBg();   // 화장실 간판 탭(제스처) 안에서 호출된다
     }
     function setVolume(v){
       volume = Math.max(0, Math.min(100, Math.round(Number(v) || 0)));
@@ -2551,8 +2503,9 @@ img{-webkit-user-drag:none; user-select:none;}
     }
     function gestureRetry(){
       if(!inFocus || paused) return;
+      var want = BG_SOUNDS[bg] || [];
       ids.forEach(function(id){
-        if(!active[id]) return;
+        if(want.indexOf(id) < 0) return;
         var el = ensure(id); if(!el) return;
         if(el.paused) tryPlay(id);
       });
@@ -2575,39 +2528,17 @@ img{-webkit-user-drag:none; user-select:none;}
         };
       });
       return {
+        bg: bg, expected: (BG_SOUNDS[bg] || []).slice(),
         volume: volume, muted: muted, masterScale: MASTER_SCALE, inFocus: inFocus, paused: paused,
         active: ids.filter(function(id){ return !!active[id]; }),
+        playing: ids.filter(function(id){ var el = els[id] || document.getElementById(TRACKS[id].el); return !!el && !el.paused; }),
         tracks: t, errors: errLog.slice()
       };
     }
-    return { setActive: setActive, restore: restore, enterFocus: enterFocus, leaveFocus: leaveFocus,
+    return { setBg: setBg, enterFocus: enterFocus, leaveFocus: leaveFocus,
              setVolume: setVolume, setMuted: setMuted, setPaused: setPaused, gestureRetry: gestureRetry, debug: debug };
   })();
   window.__doodleSound = Sound.debug;
-
-  /* ---------- 하단 바: ASMR 다중 믹서 버튼 ---------- */
-  function renderMixerUI(){
-    var btns = document.querySelectorAll('.mix-btn');
-    for(var i=0;i<btns.length;i++){
-      var id = btns[i].dataset.sound;
-      var on = state.sounds.indexOf(id) >= 0;
-      btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
-    }
-  }
-  function toggleSound(id){
-    var i = state.sounds.indexOf(id);
-    var on = i < 0;
-    if(on) state.sounds.push(id); else state.sounds.splice(i, 1);
-    lsSet(KEY_SOUNDS, JSON.stringify(state.sounds));   // 사용자 동작에서만 저장
-    renderMixerUI();
-    Sound.setActive(id, on);                            // 이 탭(제스처) 안에서 play()
-  }
-  (function(){
-    var btns = document.querySelectorAll('.mix-btn');
-    for(var i=0;i<btns.length;i++){
-      btns[i].addEventListener('click', function(){ toggleSound(this.dataset.sound); });
-    }
-  })();
 
   /* ---------- 하단 바: 볼륨 조절 바 ---------- */
   var volSaveTimer = null;
@@ -2673,10 +2604,9 @@ img{-webkit-user-drag:none; user-select:none;}
   loadCups();
   updateNickDisplays();
   updateMenuSelection();
-  Sound.restore(state.sounds);   // 저장해 둔 조합을 '켜짐' 상태로만 복원(재생은 집중 화면 입장 탭에서)
-  renderMixerUI();
+  Sound.setVolume(state.volume);
   applyVolumeUI();
-  setBackground(state.bg, false, false);
+  setBackground(state.bg, false, false);   // v14: 배경에 지정된 소리 트랙을 active로 표시(재생은 집중 화면 입장 탭에서)
   layoutScene();
   // 배경 그림 미리 받아 두기 (세로 원화 + v12 와이드 원화)
   BG_LIST.forEach(function(k){ var im = new Image(); im.src = BG_FILE[k]; var imw = new Image(); imw.src = BG_FILE_WIDE[k]; });
