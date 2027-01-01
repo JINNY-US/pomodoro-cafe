@@ -1808,9 +1808,7 @@ img{-webkit-user-drag:none; user-select:none;}
   var KEY_CUPS = 'doodle:cups:';           // 항목(음료)별 누적 잔 수 키
   var DEFAULT_NICK = '손님';
   var DEFAULT_GOAL = '멋지게 살기';
-  var LEGACY_NICK = '지니';                      // 예전 기본값(저장돼 있어도 사용자가 적은 값으로 치지 않는다)
-  var LEGACY_GOAL = '천천히, 한 가지에만 집중하기'; // 예전 집중 화면 기본 문구
-  var KEY_NICK_CUSTOM = 'doodle:profile:nickname-custom';   // 사용자가 직접 적어 저장한 닉네임이면 '1'
+  var KEY_NICK_CUSTOM = 'doodle:profile:nickname-custom';   // (레거시) 사용자가 직접 적어 저장한 닉네임이면 '1'
   var DOW = ['일','월','화','수','목','금','토'];
 
   /* ---------- 저장소 (읽기만 하는 load, 쓰기는 사용자 동작에서만) ---------- */
@@ -1818,23 +1816,8 @@ img{-webkit-user-drag:none; user-select:none;}
   function lsSet(k,v){ try{ localStorage.setItem(k,String(v)); }catch(e){} }
   function lsRemove(k){ try{ localStorage.removeItem(k); }catch(e){} }
 
-  // 저장된 닉네임. 비어 있거나 예전 기본값 '지니'가 그대로 남아 있으면 ''(힌트 '손님'을 보이게).
-  function cleanNick(raw){
-    if(raw === null || raw === undefined) return '';
-    var v = String(raw).trim().slice(0,12);
-    if(!v) return '';
-    if(v === LEGACY_NICK && lsGet(KEY_NICK_CUSTOM) !== '1') return '';
-    return v;
-  }
-  function initialNickname(){ return cleanNick(lsGet(KEY_NICK)); }
-  // 저장된 목표. 예전 기본 문구가 남아 있으면 ''(힌트 '멋지게 살기'를 보이게).
-  function initialGoal(){
-    var raw = lsGet(KEY_GOAL);
-    if(raw === null || raw === undefined) return '';
-    var v = String(raw);
-    if(v.trim() === LEGACY_GOAL) return '';
-    return v.slice(0,90);
-  }
+  // v17: 닉네임·목표는 새로고침/재입장 때 localStorage에서 되살리지 않는다 — 항상 빈칸(힌트 '손님'·'멋지게 살기')에서 시작.
+  // 사용자가 이번 주문에서 입력한 값은 state에만 담아 화면 전환(다음/이전) 때 전달한다.
   function nickText(){ return state.nickname || DEFAULT_NICK; }
   function goalText(){
     var g = state.goal ? String(state.goal).trim() : '';
@@ -1857,13 +1840,13 @@ img{-webkit-user-drag:none; user-select:none;}
     return Math.max(0, Math.min(100, n));
   }
 
-  var DEFAULT_SIZE = '30';   // 기본 선택은 스몰(30분)
+  var DEFAULT_SIZE = '30';   // v17: 초기 선택은 없다(사이즈 사진 기본 높이 참조용 값)
   var state = {
     screen:'entry',
-    drinkId:null, sizeId:DEFAULT_SIZE,
+    drinkId:null, sizeId:null,
     orderNo:null, orderTime:null,
-    nickname: initialNickname(),
-    goal: initialGoal(),
+    nickname: '',
+    goal: '',
     bg: initialBg(),
     volume: initialVolume(),
     muted: false,
@@ -1901,9 +1884,28 @@ img{-webkit-user-drag:none; user-select:none;}
     window.scrollTo(0,0);
     if(name==='menu') updateMenuSelection();
     if(name==='size') renderSizeScreen();
-    if(name==='receipt') renderReceipt();
-    if(name==='postit') renderPostit();
+    if(name==='receipt'){ renderReceipt(); focusField($('rcNick'), 'receipt'); }
+    if(name==='postit'){ renderPostit(); focusField($('goalInput'), 'postit'); }
     if(name==='focus') layoutScene();
+  }
+  // v17: 영수증·포스트잇으로 넘어가면 사용자가 바로 입력할 수 있게 입력칸을 입력 대기 상태로 만든다
+  function focusField(el, screenName){
+    if(!el) return;
+    setTimeout(function(){
+      if(state.screen !== screenName) return;   // 그 사이 다른 화면으로 갔으면 건드리지 않는다
+      try{ el.focus({preventScroll:true}); }catch(e){ try{ el.focus(); }catch(_){} }
+    }, 60);
+  }
+  // v17: 새 주문을 시작할 때 메뉴·사이즈는 미선택, 닉네임·목표는 빈칸인 깨끗한 상태로 되돌린다
+  function resetOrderFlow(){
+    state.drinkId = null; state.sizeId = null;
+    state.orderNo = null; state.orderTime = null;
+    state.nickname = ''; state.goal = '';
+    var nick = $('rcNick'); if(nick) nick.value = '';
+    var ta = $('goalInput'); if(ta) ta.value = '';
+    updateNickDisplays();
+    updateMenuSelection();
+    updateSizeSelection();
   }
 
   var toastTimer = null;
@@ -1918,12 +1920,13 @@ img{-webkit-user-drag:none; user-select:none;}
   $('exteriorFrame').addEventListener('click', function(e){
     // v10: 입간판 링크(#signboardLink) 클릭은 카페 입장으로 취급하지 않는다 — 링크 기본 동작(새 탭)만 일어난다
     if(e.target && e.target.closest && e.target.closest('#signboardLink')) return;
+    Sfx.play('door');   // v17: 카페 문 여는 '딸랑~' 종소리 (입간판 클릭에는 나지 않음)
     enterCafe();
   });
   $('exteriorFrame').addEventListener('keydown', function(e){
     // v10: 입간판 링크에 포커스가 있을 때의 Enter/Space는 링크가 처리하게 둔다
     if(e.target !== this) return;
-    if(e.key==='Enter' || e.key===' '){ e.preventDefault(); enterCafe(); }
+    if(e.key==='Enter' || e.key===' '){ e.preventDefault(); Sfx.play('door'); enterCafe(); }
   });
 
   /* ---------- 2. 메뉴 (v13: 참고본 — 큰 메뉴판 + 분홍 동그라미 선택 표시) ---------- */
@@ -1940,7 +1943,8 @@ img{-webkit-user-drag:none; user-select:none;}
         '<img src="' + d.img + '" alt="' + d.name + ' 사진" draggable="false">' +
         '<span class="dn">' + d.name + '</span>';
       b.addEventListener('click', function(){
-        if(state.drinkId !== d.id){ state.drinkId = d.id; state.sizeId = DEFAULT_SIZE; }
+        Sfx.play('click');   // v17: 음료 선택 '달칵'
+        if(state.drinkId !== d.id){ state.drinkId = d.id; }   // v17: 이미 고른 사이즈가 있으면 유지한다
         updateMenuSelection();
       });
       grid.appendChild(b);
@@ -1958,7 +1962,7 @@ img{-webkit-user-drag:none; user-select:none;}
   function sizeById(id){ for(var i=0;i<SIZES.length;i++){ if(SIZES[i].id===id) return SIZES[i]; } return null; }
   $('btnMenuNext').addEventListener('click', function(){
     if(!state.drinkId) return;
-    renderSizeScreen();
+    Sfx.play('click');
     showScreen('size');
   });
 
@@ -1976,6 +1980,7 @@ img{-webkit-user-drag:none; user-select:none;}
         '<span class="sz-name">' + s.label + '</span>' +
         '<span class="sz-time">' + (s.minutes ? '<b>' + s.minutes + '분</b>' : '<b>무제한</b>') + '</span>';
       b.addEventListener('click', function(){
+        Sfx.play('click');   // v17: 사이즈 선택 '달칵'
         state.sizeId = s.id;
         updateSizeSelection();
       });
@@ -2011,6 +2016,7 @@ img{-webkit-user-drag:none; user-select:none;}
   }
   $('btnSizeNext').addEventListener('click', function(){
     if(!state.drinkId || !state.sizeId) return;
+    Sfx.play('click');
     state.orderTime = new Date();
     state.orderNo = orderNumberNow(state.orderTime);   // v12: 주문 시각 기반 주문번호 #HHMM
     showScreen('receipt');
@@ -2078,7 +2084,10 @@ img{-webkit-user-drag:none; user-select:none;}
     updateNickDisplays();
     return v || DEFAULT_NICK;
   }
-  $('rcNick').addEventListener('input', commitNickname);
+  $('rcNick').addEventListener('input', function(){
+    Sfx.play('key');   // v17: 실제 글자가 입력될 때만 타자 소리
+    commitNickname();
+  });
   $('rcNick').addEventListener('blur', function(){
     commitNickname();
     var el = $('rcNick');
@@ -2091,6 +2100,7 @@ img{-webkit-user-drag:none; user-select:none;}
     if(dn) dn.textContent = nickText();
   }
   $('btnToPostit').addEventListener('click', function(){
+    Sfx.play('click');
     commitNickname();
     showScreen('postit');
   });
@@ -2102,11 +2112,13 @@ img{-webkit-user-drag:none; user-select:none;}
     updateNickDisplays();
   }
   $('goalInput').addEventListener('input', function(){
+    Sfx.play('key');   // v17: 실제 글자가 입력될 때만 타자 소리
     var raw = $('goalInput').value.slice(0,90);
     state.goal = raw.trim() ? raw : '';
     if(state.goal){ lsSet(KEY_GOAL, state.goal); } else { lsRemove(KEY_GOAL); }
   });
   $('btnEnterFocus').addEventListener('click', function(){
+    Sfx.play('click');
     var g = $('goalInput').value.trim().slice(0,90);
     state.goal = g;
     if(g){ lsSet(KEY_GOAL, g); } else { lsRemove(KEY_GOAL); }
@@ -2382,8 +2394,7 @@ img{-webkit-user-drag:none; user-select:none;}
     stopTick();
     Sound.leaveFocus();
     session = null;
-    state.drinkId = null; state.sizeId = DEFAULT_SIZE;
-    state.orderNo = null; state.orderTime = null;
+    resetOrderFlow();   // v17: 집중 화면 '음료' 표지판으로 다시 주문할 때도 깨끗한 미선택 상태로
     closeDone();
     showScreen('entry');
   });
@@ -2432,8 +2443,7 @@ img{-webkit-user-drag:none; user-select:none;}
     stopTick();
     Sound.leaveFocus();
     session = null;
-    state.drinkId = null; state.sizeId = DEFAULT_SIZE;
-    state.orderNo = null; state.orderTime = null;
+    resetOrderFlow();   // v17: 한 잔 더 주문하기 — 깨끗한 미선택 상태로
     showScreen('menu');
   });
 
@@ -2583,6 +2593,141 @@ img{-webkit-user-drag:none; user-select:none;}
   })();
   window.__doodleSound = Sound.debug;
 
+  /* ---------- v17: UI 효과음 (문 종소리 · 클릭 · 타자) ----------
+     · door  : 카페 외관 클릭(입장) → 딸랑~ 문 여는 종소리 (sfx-door-bell.mp3, Freesound #57743 CC0)
+     · click : 음료·사이즈 선택, 메뉴~포스트잇의 모든 `<- 이전` / `다음 ->` → 마우스 클릭 '달칵' (sfx-click.mp3, #678248 CC0)
+     · key   : 영수증 닉네임·포스트잇 목표 입력칸에서 실제 글자가 입력(input)될 때만 1타 — 3가지 변주
+               (sfx-key-1/2/3.mp3, 기존 asmr-typing.mp3 #757638 CC0에서 단타를 잘라냄)
+     · 미리 받아 디코딩해 두고, 사용자 제스처(pointerdown/keydown)에서 AudioContext를 깨워(unlock)
+       AudioBufferSourceNode로 재생한다 — 연속 타자도 소스가 겹쳐 자연스럽게 들리고 첫 클릭부터 바로 난다.
+     · 음량은 집중 화면 볼륨(state.volume, 기본 50%)을 따르고, 음소거(state.muted)·볼륨 0이면 아무 소리도 내지 않는다.
+     · Web Audio를 못 쓰거나 아직 디코딩 전이면 <audio> cloneNode 로 대체 재생한다. */
+  var Sfx = (function(){
+    var FILES = {
+      door:  ['assets/sfx-door-bell.mp3'],
+      click: ['assets/sfx-click.mp3'],
+      key:   ['assets/sfx-key-1.mp3','assets/sfx-key-2.mp3','assets/sfx-key-3.mp3']
+    };
+    var GAIN = { door: 0.85, click: 0.8, key: 0.75 };
+    var AC = window.AudioContext || window.webkitAudioContext;
+    var ctx = null, buffers = {}, loading = {}, ready = {}, fallback = {};
+    var calls = { door:0, click:0, key:0 }, sounded = { door:0, click:0, key:0 };
+    var last = null, lastUrl = null, log = [], errors = [], keyRot = 0;
+
+    function getCtx(){
+      if(ctx) return ctx;
+      if(!AC) return null;
+      try{ ctx = new AC(); }catch(e){ errors.push('ctx:' + (e && e.name)); ctx = null; }
+      return ctx;
+    }
+    function loadOne(url){
+      if(loading[url]) return loading[url];
+      loading[url] = new Promise(function(resolve){
+        try{
+          var req = new XMLHttpRequest();
+          req.open('GET', url, true);
+          req.responseType = 'arraybuffer';
+          req.onload = function(){
+            if(req.status && (req.status < 200 || req.status >= 300)){ errors.push('http:' + req.status + ' ' + url); resolve(false); return; }
+            var c = getCtx();
+            if(!c){ resolve(false); return; }
+            var data = req.response;
+            if(!data){ errors.push('empty:' + url); resolve(false); return; }
+            var settled = false;
+            var done = function(buf){
+              if(settled) return; settled = true;
+              if(buf){ buffers[url] = buf; ready[url] = true; resolve(true); }
+              else { errors.push('decode:' + url); resolve(false); }
+            };
+            var bad = function(){ if(settled) return; settled = true; errors.push('decode:' + url); resolve(false); };
+            try{
+              var p = c.decodeAudioData(data.slice(0), done, bad);
+              if(p && p.then) p.then(done, bad);
+            }catch(e){ bad(); }
+          };
+          req.onerror = function(){ errors.push('net:' + url); resolve(false); };
+          req.send();
+        }catch(e){ errors.push('xhr:' + url); resolve(false); }
+      });
+      return loading[url];
+    }
+    function preload(){
+      Object.keys(FILES).forEach(function(k){ FILES[k].forEach(function(u){ loadOne(u); }); });
+    }
+    // 집중 화면 볼륨(0~100)·음소거 상태를 그대로 따른다
+    function unit(){ return state.muted ? 0 : Math.max(0, Math.min(1, (Number(state.volume) || 0) / 100)); }
+    function fbPlay(url, vol, rate){
+      try{
+        if(!fallback[url]){ fallback[url] = new Audio(url); fallback[url].preload = 'auto'; }
+        var a = fallback[url].cloneNode(true);
+        a.volume = Math.max(0, Math.min(1, vol));
+        try{ a.playbackRate = rate; }catch(e){}
+        var p = a.play();
+        if(p && p.catch) p.catch(function(){});
+        return true;
+      }catch(e){ errors.push('fallback:' + (e && e.name)); return false; }
+    }
+    function play(type, opts){
+      opts = opts || {};
+      var urls = FILES[type]; if(!urls) return false;
+      calls[type] = (calls[type] || 0) + 1;
+      last = type;
+      var u = unit();                       // 음소거·볼륨 0이면 소리 없이 호출만 기록
+      if(u <= 0) return true;
+      var url;
+      if(type === 'key'){
+        keyRot = (keyRot + 1) % urls.length;
+        url = urls[(opts.index != null ? opts.index : keyRot)];
+      } else url = urls[0];
+      lastUrl = url;
+      var rate = opts.rate || (type === 'key' ? (0.96 + Math.random() * 0.08) : 1);
+      var vol = u * (GAIN[type] || 0.8) * (opts.gain != null ? opts.gain : 1);
+      sounded[type] = (sounded[type] || 0) + 1;
+      log.push(type + ':' + url.replace('assets/', ''));
+      if(log.length > 60) log.shift();
+      var c = getCtx();
+      if(c){
+        try{
+          if(c.state === 'suspended'){ var rp = c.resume(); if(rp && rp.catch) rp.catch(function(){}); }
+          if(ready[url] && buffers[url]){
+            var src = c.createBufferSource();
+            src.buffer = buffers[url];
+            try{ src.playbackRate.value = rate; }catch(e){}
+            var g = c.createGain();
+            g.gain.value = Math.max(0, Math.min(1, vol));
+            src.connect(g); g.connect(c.destination);
+            src.start(0);
+            return true;
+          }
+        }catch(e){ errors.push('start:' + type + ':' + (e && e.name)); }
+      }
+      return fbPlay(url, vol, rate);   // 아직 디코딩 전이거나 Web Audio를 못 쓰면 <audio>로 바로 재생
+    }
+    function unlock(){
+      var c = getCtx();
+      if(!c) return;
+      try{
+        if(c.state === 'suspended'){ var p = c.resume(); if(p && p.catch) p.catch(function(){}); }
+      }catch(e){}
+    }
+    function debug(){
+      var r = {};
+      Object.keys(FILES).forEach(function(k){
+        r[k] = FILES[k].map(function(u){ return { file: u.replace('assets/',''), ready: !!ready[u], buffered: !!buffers[u] }; });
+      });
+      return {
+        supported: !!AC, context: ctx ? ctx.state : null,
+        volume: state.volume, muted: state.muted, unit: +unit().toFixed(3),
+        calls: { door: calls.door, click: calls.click, key: calls.key },
+        sounded: { door: sounded.door, click: sounded.click, key: sounded.key },
+        last: last, lastFile: lastUrl ? lastUrl.replace('assets/','') : null,
+        files: r, log: log.slice(), errors: errors.slice()
+      };
+    }
+    return { preload: preload, play: play, unlock: unlock, debug: debug };
+  })();
+  window.__doodleSfx = Sfx.debug;
+
   /* ---------- 하단 바: 볼륨 조절 바 ---------- */
   var volSaveTimer = null;
   function applyVolumeUI(){
@@ -2621,16 +2766,19 @@ img{-webkit-user-drag:none; user-select:none;}
   $('volRange').addEventListener('input', function(){ setVolume(+this.value, false); });
   $('volRange').addEventListener('change', function(){ setVolume(+this.value, true); });
   $('volRange').addEventListener('pointerdown', function(){ Sound.gestureRetry(); });
-  // 자동재생 정책으로 막혔을 때: 다음 탭(제스처)에서 다시 시도
-  ['pointerdown','touchstart','keydown'].forEach(function(ev){
-    document.addEventListener(ev, function(){ Sound.gestureRetry(); }, true);
+  // 자동재생 정책으로 막혔을 때: 다음 탭(제스처)에서 다시 시도 + v17 효과음 AudioContext unlock
+  ['pointerdown','touchstart','keydown','click'].forEach(function(ev){
+    document.addEventListener(ev, function(){ Sound.gestureRetry(); Sfx.unlock(); }, true);
   });
 
   /* ---------- 공통: 뒤로가기 버튼 ---------- */
   (function(){
     var btns = document.querySelectorAll('[data-back]');
     for(var i=0;i<btns.length;i++){
-      btns[i].addEventListener('click', function(){ showScreen(this.dataset.back); });
+      btns[i].addEventListener('click', function(){
+        Sfx.play('click');   // v17: 메뉴~포스트잇 `<- 이전` 버튼 '달칵'
+        showScreen(this.dataset.back);
+      });
     }
   })();
 
@@ -2647,6 +2795,8 @@ img{-webkit-user-drag:none; user-select:none;}
   loadCups();
   updateNickDisplays();
   updateMenuSelection();
+  updateSizeSelection();
+  Sfx.preload();   // v17: 효과음 5개 파일 미리 받아 디코딩
   Sound.setVolume(state.volume);
   applyVolumeUI();
   setBackground(state.bg, false, false);   // v14: 배경에 지정된 소리 트랙을 active로 표시(재생은 집중 화면 입장 탭에서)
