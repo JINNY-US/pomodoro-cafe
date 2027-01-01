@@ -30,7 +30,7 @@
 - **선택 흐름 (v17)** — 새로 입장하거나 집중 화면에서 다시 주문하면 메뉴·사이즈 모두 깨끗한 미선택 상태(고르기 전에는 `다음 ->` 비활성) · `<- 이전`으로 돌아갈 때만 고른 메뉴·사이즈·입력한 닉네임이 그대로 유지 · 메뉴를 바꿔도 이미 고른 사이즈는 유지
 - **UI 효과음 (v17)** — 실제 CC0 녹음 4종(5파일)으로 동작하고 집중 화면 볼륨(기본 50%)·음소거를 그대로 따름
   - 카페 외관 클릭 → **딸랑~ 문 여는 종소리** (`sfx-door-bell.mp3`) · `Jinny_us` 입간판 클릭은 새 탭 열기라 종소리 없음
-  - 음료 선택 · 사이즈 선택 · 메뉴~포스트잇의 모든 `<- 이전` / `다음 ->` → **마우스 클릭음 '달칵'** (`sfx-click.mp3`)
+  - 음료 선택 · 사이즈 선택 · 메뉴~포스트잇의 모든 `<- 이전` / `다음 ->` → **마우스 클릭음 '달칵'** (`sfx-click.mp3` · v18: `mouse-2.mp3` Freesound #347544 Masgame CC0, 185ms·피크 -0.95dB로 교체, 볼륨 게인 1.0)
   - 영수증 닉네임·포스트잇 목표 입력란에서 **실제 글자가 입력될 때만** 타자 1타 (`sfx-key-1/2/3.mp3` 3가지 변주 · Shift·방향키·Tab 같은 비문자 키는 무음 · 한글 IME 조합 중에도 반응 · 연속 입력은 소스가 겹쳐 자연스럽게 들림)
 - **배경 5종** — 깔끔(1번) · 카페(2번) · 테라스(3번) · 도서관(4번) · 비 오는 창가(5번) (좌우로 넘기며 전환, 음료 잔 수 누적 기록)
   - v16: 포스트잇에서 `다음 ->`으로 집중 화면에 들어올 때마다 저장된 이전 배경과 무관하게 항상 **1번 깔끔한 배경**에서 시작
@@ -62,7 +62,7 @@ assets/
   bg-*-wide.webp        배경 5종 가로 와이드 원화 1600×900 (데스크톱용 · v12)
   asmr-*.mp3            ASMR 4트랙 (타자·책·필기·빗소리)
   sfx-door-bell.mp3     v17 UI 효과음 — 카페 문 여는 딸랑~ 종소리
-  sfx-click.mp3         v17 UI 효과음 — 마우스 클릭 '달칵'
+  sfx-click.mp3         v18 UI 효과음 — 마우스 클릭 '달칵' (Freesound #347544 Masgame CC0, 185ms)
   sfx-key-1/2/3.mp3     v17 UI 효과음 — 타자 단타 3가지 변주
   bgm-terrace.mp3       재즈 BGM 루프
 ```
@@ -77,7 +77,7 @@ ASMR 음원 4트랙은 Freesound의 **CC0(퍼블릭 도메인)** 실제 녹음�
 |---|---|---|---|
 | `assets/asmr-typing.mp3` | [#757638 Mechanical Keyboard Typing](https://freesound.org/people/eclectic-kitty/sounds/757638/) | eclectic-kitty | 커스텀 기계식 키보드 타건음 |
 | `assets/sfx-door-bell.mp3` (v17) | [#57743 shop_door_bell.wav](https://freesound.org/people/3bagbrew/sounds/57743/) | 3bagbrew | 가게 문 종소리 — 앞 1.69초를 잘라 페이드아웃·정규화 |
-| `assets/sfx-click.mp3` (v17) | [#678248 Mouse Click Sound.mp3](https://freesound.org/people/Pixeliota/sounds/678248/) | Pixeliota | 마우스 클릭 한 번(0.38~0.442초)을 잘라 정규화 |
+| `assets/sfx-click.mp3` (v18 교체) | [#347544 Mouse click sounds](https://freesound.org/people/Masgame/sounds/347544/) | Masgame | 미들(휠) 버튼 클릭(1839~2024ms) 구간을 60Hz 하이패스·페이드·정규화(피크 -0.95dB), 185ms 모노 MP3 |
 | `assets/sfx-key-1/2/3.mp3` (v17) | [#757638 Mechanical Keyboard Typing](https://freesound.org/people/eclectic-kitty/sounds/757638/) | eclectic-kitty | `asmr-typing.mp3`에서 서로 다른 키 입력 3타를 잘라낸 변주 |
 | `assets/asmr-page.mp3` | [#482712 PagesTurning.wav](https://freesound.org/people/shelbyshark/sounds/482712/) | shelbyshark | 오래된 책의 책장 넘김 |
 | `assets/asmr-pen.mp3` | [#397282 Writing with Fountain Pen Nib](https://freesound.org/people/black_trillium/sounds/397282/) | black_trillium | 만년필 닙으로 종이에 필기 |

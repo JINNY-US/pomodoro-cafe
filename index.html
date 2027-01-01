@@ -2595,7 +2595,7 @@ img{-webkit-user-drag:none; user-select:none;}
 
   /* ---------- v17: UI 효과음 (문 종소리 · 클릭 · 타자) ----------
      · door  : 카페 외관 클릭(입장) → 딸랑~ 문 여는 종소리 (sfx-door-bell.mp3, Freesound #57743 CC0)
-     · click : 음료·사이즈 선택, 메뉴~포스트잇의 모든 `<- 이전` / `다음 ->` → 마우스 클릭 '달칵' (sfx-click.mp3, #678248 CC0)
+     · click : 음료·사이즈 선택, 메뉴~포스트잇의 모든 `<- 이전` / `다음 ->` → 마우스 클릭 '달칵' (sfx-click.mp3, #347544 CC0 · v18 mouse-2 교체)
      · key   : 영수증 닉네임·포스트잇 목표 입력칸에서 실제 글자가 입력(input)될 때만 1타 — 3가지 변주
                (sfx-key-1/2/3.mp3, 기존 asmr-typing.mp3 #757638 CC0에서 단타를 잘라냄)
      · 미리 받아 디코딩해 두고, 사용자 제스처(pointerdown/keydown)에서 AudioContext를 깨워(unlock)
@@ -2608,7 +2608,7 @@ img{-webkit-user-drag:none; user-select:none;}
       click: ['assets/sfx-click.mp3'],
       key:   ['assets/sfx-key-1.mp3','assets/sfx-key-2.mp3','assets/sfx-key-3.mp3']
     };
-    var GAIN = { door: 0.85, click: 0.8, key: 0.75 };
+    var GAIN = { door: 0.85, click: 1.0, key: 0.75 };   // v18: click 0.8 → 1.0 (mouse-2, 피크 -0.95dB 정규화라 클리핑 없음)
     var AC = window.AudioContext || window.webkitAudioContext;
     var ctx = null, buffers = {}, loading = {}, ready = {}, fallback = {};
     var calls = { door:0, click:0, key:0 }, sounded = { door:0, click:0, key:0 };
