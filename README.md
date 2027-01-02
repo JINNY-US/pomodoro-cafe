@@ -21,7 +21,7 @@
   - 영수증: `cafe pomodoro` / `ORDER` / 음료 사진·이름·사이즈 / 집중 시간 / 닉네임 / 합계(메뉴·사이즈·집중 시간·**주문번호 `#HHMM`** — 주문한 시각) + 한 줄 응원 메모와 바코드
   - 글꼴: Gaegu·Gowun Dodum·Noto Sans KR을 Google Fonts에서 불러오며, 오프라인(미니앱 WebView)에서는 시스템 글꼴로 자연스럽게 대체
 - **외관 입장** — `cafe pomodoro` 카페 외관(`assets/cafe-exterior.webp`)을 눌러 입장
-- **입간판 링크** — 외관 오른쪽 `Jinny_us / est. 2026` A자 입간판(`assets/signboard-jinny.webp`, 누끼 레이어)을 누르면 [just-one-10minutes](https://jinny-us.github.io/just-one-10minutes/index.html) 게임 사이트가 새 탭으로 열림 (추후 포트폴리오로 교체 예정)
+- **입간판 링크** — 외관 오른쪽 `Jinny_us / est. 2026` A자 입간판(`assets/signboard-jinny.webp`, 누끼 레이어)을 누르면 [Jinny_us 포트폴리오](https://jinny-us.github.io/portfolio/)가 새 탭으로 열림
 - **음료 6종** — 아이스 아메리카노 · 카페라떼 · 말차라떼 · 딸기스무디 · 핫초코 · 허브티 (v13: v11에서 쓰던 실사 음료 사진 6종 `drink-*.webp`으로 복구 — 메뉴·사이즈·영수증·집중 화면·카페 배경 위 음료가 모두 같은 이미지)
 - **사이즈 4종 (집중 시간)** — small 30분 · medium 45분 · large 60분 · unlimited(무제한)
   - 사이즈를 고르면 미리보기 음료가 즉시 커지거나 작아집니다
